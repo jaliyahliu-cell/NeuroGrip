@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<style>
+*{box-sizing:border-box}body{margin:0;font:600 16px "Segoe UI",sans-serif;color:#17385c}
+form{display:flex;gap:10px;align-items:center;justify-content:flex-end;padding:3px;min-height:50px}
+input,button{font:inherit;height:44px;border-radius:12px;padding:0 16px}
+input{min-width:0;width:225px;color:inherit;border:1px solid #bdcede}
+button{border:0;background:#145ad1;color:white;cursor:pointer;flex:none}
+button:hover{background:#1046a7}button:disabled{opacity:.6;cursor:default}
+#account{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#avatar{width:36px;line-height:36px;text-align:center;flex:none;border-radius:50%;background:#d9eee9;color:#07665f}
+.signed button{background:white;border:1px solid #c7d7e6;color:#29496b}
+.signed button:hover{background:#e3eefc}
+:focus-visible{outline:2px solid #145ad1;outline-offset:1px}
+@media(max-width:420px){input{flex:1}button{padding:0 12px}form{gap:7px}}
+</style>
+<form hidden>
+<span id="avatar" hidden></span><span id="account" hidden></span>
+<input aria-label="Profile ID" placeholder="Profile ID" required pattern="[A-Za-z0-9_\-]{1,32}" maxlength="32" title="Use letters, numbers, underscores or hyphens." autocomplete="off">
+<button type="submit">Sign in</button>
+</form>
+<script>
+const form=document.querySelector("form"), input=form.querySelector("input"), button=form.querySelector("button")
+const nameTag=document.querySelector("#account"), badge=document.querySelector("#avatar")
+const key="neurogrip.profile.v1"
+let profile="", initial=true, temporary=false
+function send(type, props){
+  parent.postMessage({isStreamlitMessage:true,type:"streamlit:"+type,...props},location.origin)
+}
+function show(value){
+  profile=/^[A-Za-z0-9_-]{1,32}$/.test(value)?value:""
+  const signed=!!profile
+  form.classList.toggle("signed",signed)
+  input.value=""
+  input.hidden=input.disabled=signed
+  nameTag.hidden=badge.hidden=!signed
+  nameTag.textContent=nameTag.title=profile
+  badge.textContent=profile.slice(0,1).toUpperCase()
+  button.textContent=signed?"Sign out":"Sign in"
+  send("setComponentValue",{dataType:"json",value:{profile,temporary}})
+}
+function restore(){
+  try{show(localStorage.getItem(key)||"")}
+  catch{temporary=true;show(profile)}
+}
+window.addEventListener("message",e=>{
+  if(e.source!==parent || e.data.type!=="streamlit:render")return
+  form.hidden=false
+  button.disabled=e.data.args.busy
+  if(initial){initial=false;restore()}
+  send("setFrameHeight",{height:50})
+})
+form.onsubmit=e=>{
+  e.preventDefault()
+  if(button.disabled)return
+  const next=profile?"":input.value
+  try{if(next)localStorage.setItem(key,next);else localStorage.removeItem(key)}
+  catch{temporary=true}
+  show(next)
+}
+window.addEventListener("storage",e=>{if(e.key===key||e.key===null)restore()})
+send("componentReady",{apiVersion:1})
+</script></html>

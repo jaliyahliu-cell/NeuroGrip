@@ -1,0 +1,58 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<style>body{margin:0}iframe{width:100%;height:100vh;border:none;display:block;visibility:hidden}</style>
+<iframe title="NeuroGrip game" allow="autoplay"></iframe>
+<script>
+const params=new URLSearchParams(location.search)
+const id=params.get("game"), sid=params.get("session_id")
+const frame=document.querySelector("iframe")
+const view=id==="balloon_flight"?"balloon":"rhythm"
+const host=new URL(location.href)
+host.port="8530"
+const send=data=>parent.postMessage(data,host.origin)
+let record
+if(["balloon_flight","rhythm_training"].includes(id)){
+  const url=new URL("./"+id+"/",location.href)
+  url.searchParams.set("round",crypto.randomUUID())
+  if(sid) url.searchParams.set("session_id",sid)
+  frame.onload=()=>{
+    const doc=frame.contentDocument
+    doc.body.classList.toggle("usb",!!sid)
+    const style=doc.createElement("link")
+    style.rel="stylesheet"
+    style.href="../platform.css"
+    style.onload=style.onerror=()=>{
+      frame.style.visibility="visible"
+      const layout=doc.querySelector("#view-"+view+" .game-layout")
+      new ResizeObserver(()=>{
+        if(layout.offsetHeight) send({height:Math.max(530,layout.offsetHeight+12)})
+      }).observe(layout)
+    }
+    doc.head.append(style)
+    doc.querySelector('button[data-view="'+view+'"]').click()
+    const history=doc.querySelector("#result-logs")
+    history.textContent="View history"
+    history.addEventListener("click",e=>{
+      e.stopImmediatePropagation()
+      send({action:"history",record})
+    },true)
+
+  }
+  frame.src=url
+}
+window.addEventListener("storage",e=>{
+  if(e.key!=="neurogrip.sessions.v1" || e.url!==frame.src || !e.newValue) return
+  const item=JSON.parse(e.newValue)[0]
+  if(!item || item.game!==view || item.metrics.manualStop) return
+  const {holdScore,holdSeconds,accuracy,meanErrorMs,maxCombo,holdStability}=item.metrics
+  record={id:item.id,score:item.score,seconds:item.durationSeconds,
+          metric:view==="balloon"?holdScore:accuracy,
+          details:{holdSeconds,meanErrorMs,maxCombo,holdStability},samples:item.samples}
+  if(!sid) frame.contentDocument.querySelector("#result-logs").textContent="Saving…"
+  send({action:"save",record})
+})
+window.addEventListener("message",e=>{
+  if(e.source===parent && e.origin===host.origin && record && e.data.saved===record.id){
+    frame.contentDocument.querySelector("#result-logs").textContent="View history"
+  }
+})
+</script></html>

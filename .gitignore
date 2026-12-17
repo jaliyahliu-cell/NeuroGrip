@@ -1,0 +1,16 @@
+.deps/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.sqlite3*
+*.db
+*.local.json
+*.port
+.env
+.env.*
+.streamlit/secrets.toml
+*.log
+*.csv
+frames.json
+*.zip

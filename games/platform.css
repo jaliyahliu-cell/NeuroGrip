@@ -1,0 +1,44 @@
+:root{
+ --ink:#122f4b;--muted:#516880;--line:#dbe6ef;--paper:#f3f7fb;--surface:white;
+ --teal:#155acc;--teal-dark:#10469f;--mint:#e9f2ff;--navy:#123d67;--radius-md:18px;
+}
+body{background:var(--paper);font-family:"Segoe UI","Microsoft YaHei",sans-serif}
+.sidebar,.topbar,#view-home,#view-logs,.usb .pulse-console,.usb .mobile-sim{display:none!important}
+.app-shell{display:block;min-height:0}
+.workspace{padding:2px;max-width:none}
+.view.active{margin:0;animation:none}
+.canvas-card,.hud-card,.result-dialog{border:1px solid var(--line);box-shadow:none;background:white}
+.canvas-toolbar{gap:8px;flex-wrap:wrap}
+.canvas-toolbar strong,.hud-card h3,.result-dialog h2{font-family:inherit;letter-spacing:0}
+.canvas-toolbar strong{display:none}
+.canvas-toolbar .tag{color:#155acc;background:#eaf2ff;letter-spacing:1px;font-size:13px}
+.button,.dialog-close{border-radius:12px;min-height:40px}
+.button.primary,.button.dark{background:#155acc;color:white;box-shadow:none}
+.button.primary:hover,.button.dark:hover{background:#10469f}
+.button.ghost,.mobile-sim,.pulse-console,.stage,.pressure-box,.progress-block,.hud-tip,.curve-panel,.feedback-panel{background:#f3f7fb;color:var(--ink)}
+.hud-tip,.hud-tip.cool-tip,.stage.active,.status-chip{background:#e5f7f3;color:#066c66}
+.stage.active{border-color:#a6dcd0}
+.stage small,.hud-tip p,.pulse-copy small,.rhythm-stats span,.pressure-box span{font-size:13px;color:var(--muted)}
+.mobile-sim input,.pulse-slider input{accent-color:#155acc}
+.result-dialog{max-height:92vh;overflow:auto;border-radius:18px}
+.result-actions{position:sticky;bottom:0;background:white;padding:10px 0}
+@media(min-width:740px){
+ .game-layout{grid-template-columns:minmax(0,1fr) 268px;gap:14px}
+ .hud-card{display:block;padding:16px}
+ .stage-list{gap:6px;margin:12px 0}
+ .stage{padding:8px}
+ .hud-tip{margin-top:12px}
+ .progress-block,.pressure-box{margin-top:12px}
+ .canvas-wrap{aspect-ratio:1.65}
+ .mobile-sim.desktop-sim{display:flex}
+}
+@media(max-width:739px){.game-layout{grid-template-columns:1fr}.hud-card{display:block}.canvas-toolbar .tag{font-size:11px}}
+.mobile-sim span,.mobile-sim output{white-space:nowrap;font-size:13px}
+.mobile-sim input{min-width:0;flex:1}
+.stage strong,.status-chip,.canvas-tip,.progress-block span,.hud-tip strong{font-size:13px}
+.stage small{font-size:13px}
+.hud-card h3,.tag,.progress-block b,.pressure-box strong{font-family:"Segoe UI","Microsoft YaHei",sans-serif}
+.pulse-button{background:#155acc}
+.pulse-button .pulse-copy small{color:#fff}
+.pulse-slider{background:white}
+.rhythm-legend div,.rhythm-legend span,.pulse-slider small{font-size:13px}

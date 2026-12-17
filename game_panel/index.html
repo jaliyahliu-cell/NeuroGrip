@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<style>body{margin:0}iframe{width:100%;border:none;display:block}</style>
+<iframe title="NeuroGrip training" height="640" allow="autoplay"></iframe>
+<script>
+const game=document.querySelector("iframe")
+let origin
+function send(type,props){
+  parent.postMessage({isStreamlitMessage:true,type:"streamlit:"+type,...props},location.origin)
+}
+window.addEventListener("message",e=>{
+  if(e.source===parent && e.origin===location.origin && e.data.type==="streamlit:render"){
+    const {url,saved}=e.data.args
+    origin=new URL(url).origin
+    if(game.src!==url){
+      send("setFrameHeight",{height:640})
+      game.src=url
+    }
+    if(saved) game.contentWindow.postMessage({saved},origin)
+  }else if(e.source===game.contentWindow && e.origin===origin){
+    if(e.data.height){
+      game.height=e.data.height
+      send("setFrameHeight",{height:e.data.height})
+    }else if(e.data.action){
+      send("setComponentValue",{dataType:"json",value:e.data})
+    }
+  }
+})
+send("componentReady",{apiVersion:1})
+</script></html>

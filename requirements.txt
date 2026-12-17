@@ -1,0 +1,8 @@
+streamlit==1.47.1
+altair==5.5.0
+fastapi==0.119.0
+uvicorn==0.37.0
+websockets==15.0.1
+pyserial==3.5
+pypdf==7.0.1
+Pillow==12.1.0
