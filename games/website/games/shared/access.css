@@ -1,0 +1,34 @@
+.ng-user.ng-monitor{display:grid;grid-template-columns:minmax(0,1fr);line-height:1.65;padding:18px;border-left:5px solid #15756f}
+.ng-monitor button{justify-self:start}
+.ng-monitor summary{cursor:pointer}
+.ng-monitor p{margin:4px 0}
+#monitor-state{font-size:18px;color:#125952}
+.ng-user{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;background:#fff;border:1px solid #bbd4db;border-radius:15px;padding:12px 16px;margin:12px 0;color:#173f53;font:15px/1.5 system-ui;overflow-wrap:anywhere}
+.ng-user>*{min-width:0;max-width:100%}
+.ng-user form{display:flex;gap:8px;flex-wrap:wrap}
+.ng-user a,.ng-user small{font-size:14px;color:#23516a}
+.ng-user input,.ng-user select,.ng-user button,#ng-legacy{max-width:100%;font:inherit;min-height:42px;background:white;padding:8px 12px;border:1px solid #7798a4;border-radius:10px;color:#133948}
+.ng-user button,#ng-legacy{background:#165878;color:white;cursor:pointer}
+.ng-user [role=status]:empty,[hidden]{display:none!important}
+.ng-skip{position:fixed;left:12px;top:-140px;z-index:10000;background:white;color:#12364d;padding:14px}
+.ng-skip:focus{top:12px}
+:focus-visible{outline:3px solid #0057b8!important;outline-offset:3px;box-shadow:0 0 0 6px white!important}
+dialog:not([open]){display:none}
+dialog[open]{position:fixed;inset:0;margin:auto;z-index:9999;max-height:94vh;overflow:auto!important}
+#onboarding-dialog[open]{max-height:94vh}
+#curve-db-panel :is(p,small,button,select,label),#balloon-difficulty-card p,.canvas-tip{font-size:14px!important;line-height:1.55!important}
+#curve-db-panel button,.onboarding-actions button{min-height:40px}
+#curve-db-panel input[type=checkbox]{width:19px;height:19px}
+#curve-db-panel input:disabled{opacity:.45}
+#curve-db-panel,#curve-db-panel *{min-width:0}
+#curve-db-panel .curve-db-chart-head,.onboarding-actions{flex-wrap:wrap}
+@media (max-width:640px){.ng-user{padding:10px;gap:8px}.ng-user form{width:100%}.ng-user input{min-width:0;flex:1}.ng-user label{width:100%}.ng-user select{max-width:72%}.curve-db-actions{flex-wrap:wrap}#curve-db-panel{padding:10px}.result-dialog{padding:14px}.ng-user input,.ng-user select{font-size:16px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media(forced-colors:active){:focus-visible{outline:3px solid Highlight!important}button{border:1px solid ButtonText!important}}
+
+.integrated #use-emg,.integrated label[hidden],.integrated .sidebar,.integrated .topbar,.integrated #view-home,.integrated [data-view]{display:none!important}
+.integrated .app-shell{display:block}
+.integrated .workspace{max-width:1280px;margin:auto}
+.report-only #view-balloon,.report-only #view-rhythm{display:none!important}
+.report-only #view-logs{display:block!important}
+.report-only .workspace{padding:clamp(10px,3vw,38px)}

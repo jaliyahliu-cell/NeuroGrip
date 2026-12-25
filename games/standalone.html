@@ -7,28 +7,54 @@ const id=params.get("game"), sid=params.get("session_id")
 const frame=document.querySelector("iframe")
 const view=id==="balloon_flight"?"balloon":"rhythm"
 const host=new URL(location.href)
-host.port="8530"
+host.port="8534"
 const send=data=>parent.postMessage(data,host.origin)
-let record
+let record, pending, activeSid=sid, committed=false
+function publish(){
+  if(record && (!sid || committed)) send({action:"save",record})
+}
+function displayFeedback(text){
+  const doc=frame.contentDocument
+  let box=doc.getElementById("ng-feedback")
+  if(!box){
+    box=doc.createElement("section")
+    box.id="ng-feedback"
+    box.setAttribute("role","status")
+    box.style.cssText="background:#edf7f6;color:#155653;padding:12px 16px;border-left:4px solid #168881;border-radius:9px;margin:8px 0;font:500 16px/1.55 system-ui"
+    doc.querySelector("#result-dialog .result-actions").before(box)
+  }
+  box.textContent=text
+}
 if(["balloon_flight","rhythm_training"].includes(id)){
-  const url=new URL("./"+id+"/",location.href)
+  const url=new URL("./website/games/shared/game.html",location.href)
+  url.searchParams.set("game",id)
+  url.hash=location.hash
   url.searchParams.set("round",crypto.randomUUID())
   if(sid) url.searchParams.set("session_id",sid)
   frame.onload=()=>{
     const doc=frame.contentDocument
+    frame.contentWindow.addEventListener("ng-v3-round",e=>saveRound(e.detail))
+    frame.contentWindow.addEventListener("ng-round-saved",()=>{committed=true;publish()})
+    doc.querySelector("#result-dialog").addEventListener("close",()=>doc.getElementById("ng-feedback")?.remove())
+    if(sid) frame.contentWindow.requestNextRound=()=>new Promise((resolve,reject)=>{
+      if(pending) return reject(new Error("正在创建新一局"))
+      const request=crypto.randomUUID()
+      pending={request,resolve,reject}
+      send({action:"replay",request,sid:activeSid,record})
+    })
     doc.body.classList.toggle("usb",!!sid)
     const style=doc.createElement("link")
     style.rel="stylesheet"
-    style.href="../platform.css"
+    style.href="/games/platform.css"
     style.onload=style.onerror=()=>{
       frame.style.visibility="visible"
-      const layout=doc.querySelector("#view-"+view+" .game-layout")
+      const layout=doc.querySelector(".workspace")
       new ResizeObserver(()=>{
         if(layout.offsetHeight) send({height:Math.max(530,layout.offsetHeight+12)})
       }).observe(layout)
     }
     doc.head.append(style)
-    doc.querySelector('button[data-view="'+view+'"]').click()
+
     const history=doc.querySelector("#result-logs")
     history.textContent="View history"
     history.addEventListener("click",e=>{
@@ -39,19 +65,32 @@ if(["balloon_flight","rhythm_training"].includes(id)){
   }
   frame.src=url
 }
-window.addEventListener("storage",e=>{
-  if(e.key!=="neurogrip.sessions.v1" || e.url!==frame.src || !e.newValue) return
-  const item=JSON.parse(e.newValue)[0]
-  if(!item || item.game!==view || item.metrics.manualStop) return
+function saveRound(item){
+  if(!item || item.game!==view) return
+  if(item.metrics.manualStop){record=null;displayFeedback("本局提前结束，未生成动作反馈。");return}
   const {holdScore,holdSeconds,accuracy,meanErrorMs,maxCombo,holdStability}=item.metrics
   record={id:item.id,score:item.score,seconds:item.durationSeconds,
           metric:view==="balloon"?holdScore:accuracy,
-          details:{holdSeconds,meanErrorMs,maxCombo,holdStability},samples:item.samples}
+          details:{ft:item.ft,holdSeconds,meanErrorMs,maxCombo,holdStability},samples:item.samples}
   if(!sid) frame.contentDocument.querySelector("#result-logs").textContent="Saving…"
-  send({action:"save",record})
-})
+  displayFeedback("正在分析本局表现…")
+  publish()
+}
 window.addEventListener("message",e=>{
-  if(e.source===parent && e.origin===host.origin && record && e.data.saved===record.id){
+  if(e.source!==parent || e.origin!==host.origin) return
+  const reply=e.data.replay
+  if(pending && reply?.request===pending.request){
+    const {resolve,reject}=pending
+    pending=null
+    if(reply.error) reject(new Error(reply.error))
+    else {
+      activeSid=reply.sid
+      committed=false; record=null
+      resolve(activeSid)
+    }
+  }
+  if(record && e.data.saved===record.id){
+    if(e.data.feedback) displayFeedback(e.data.feedback)
     frame.contentDocument.querySelector("#result-logs").textContent="View history"
   }
 })

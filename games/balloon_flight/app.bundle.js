@@ -279,7 +279,7 @@
       const good = quality >= 0.55;
       this.pressure = good ? pressure : this.pressure;
       if (!good) {
-        this.samples.push({ t: time, pressure, altitude: this.altitude, stage: "signal" });
+        this.ftBad=true; this.samples.push({ t: time, pressure, altitude: this.altitude, stage: "signal" });
         return this.snapshot();
       }
       const acceleration = this.liftCoefficient * this.pressure - this.gravity - this.drag * this.velocity;
@@ -297,6 +297,7 @@
       }
       if (this.stage === "cruise") {
         this.cruiseSamples.push(this.pressure);
+        if(elapsed>0)(this.ftData??=[]).push([(this.ftData.at(-1)?.[0]||0)+elapsed*1000,this.pressure]);
         if (Math.abs(this.pressure - this.hoverPressure) <= this.effectiveTolerance) {
           this.cruiseElapsed += elapsed;
         }
@@ -850,6 +851,10 @@
     }
   }
   function saveSession(session, storage = globalThis.localStorage) {
+    const common={session_id:platformSessionId||session.id,source:platformMode?"platform":source instanceof MockSensorSource?"sim":"sensor"};
+    window.ftRecord(session,session.game==="balloon"?
+      {...common,game_id:"balloon_flight",quality_ok:!balloonRound.ftBad,target:balloonRound.hoverPressure,tolerance:balloonRound.effectiveTolerance,samples:balloonRound.ftData||[]}:
+      {...common,game_id:"rhythm_training",quality_ok:!rhythmState.ftBad,finished:!session.metrics.manualStop,notes:window.ftChart(),on:platformMode?.30:.14,off:platformMode?.15:.065,samples:rhythmState.ftData||[]});
     const sessions2 = loadSessions(storage);
     const compact = {
       ...session,
@@ -857,7 +862,7 @@
       samples: downsample(session.samples)
     };
     const next = [compact, ...sessions2].slice(0, 80);
-    storage.setItem(STORAGE_KEY, JSON.stringify(next));
+    try{storage.setItem(STORAGE_KEY, JSON.stringify(next));}catch{showToast("记录空间不足，请导出本局数据");}
     return compact;
   }
   function csvCell(value) {
@@ -2133,6 +2138,7 @@
     return "#ff9c8c";
   }
   function showResult(session) {
+    window.ftShow(session);
     const isBalloon = session.game === "balloon";
     const metrics = session.metrics || {};
     const cruiseResult = isBalloon && metrics.completion === "cruise";
@@ -2587,6 +2593,14 @@
       if (rhythmState.active) {
         const time = rhythmTime();
         const acceptingInput = !platformMode || platformState === "playing";
+        if (acceptingInput && time>=-0.40 && rhythmState.startPerf>0) {
+          const a=rhythmState.ftData??=[];
+          if(frame.quality<0.55)rhythmState.ftBad=true;
+          const p=platformMode?raw.pressure:frame.pressure;
+          if(!platformMode||raw.seq==null||raw.seq!==rhythmState.ftSeq){
+            a.push([time*1000,p]);rhythmState.ftSeq=raw.seq;
+          }
+        }
         if (acceptingInput && time >= 0) {
           rhythmState.judge.update(time, frame.pressure);
           rhythmState.samples.push({ t: time, pressure: frame.pressure });
@@ -2607,6 +2621,7 @@
     }
     requestAnimationFrame(animateFrame);
   }
+  window.ftChart=()=>createRhythmSong(72,4).notes.map(n=>({at:n.time*1000,duration:n.duration*1000}));
   bindControls();
   bindSimulator();
   renderHome();
@@ -2617,6 +2632,6 @@
   requestAnimationFrame(animateFrame);
   window.addEventListener("beforeunload", () => {
     audio.stop();
-    if (typeof source.close === "function") source.close();
+    if (typeof source?.close === "function") source.close();
   });
 })();

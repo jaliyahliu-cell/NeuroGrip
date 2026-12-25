@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f766e" />
+    <title>NeuroGrip Lab</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%230f766e'/%3E%3Ccircle cx='32' cy='32' r='19' fill='%23ffd18e'/%3E%3Cpath d='M20 37c5-12 8-15 12-15s7 3 12 15M24 41h16' fill='none' stroke='%23173c38' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="access.css"></head>
+  <body>
+    <a class="ng-skip" href="#page-title">跳至训练内容</a>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <button class="brand" data-view="home" aria-label="返回概览">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 48 48" role="img">
+              <circle cx="24" cy="24" r="18"></circle>
+              <path d="M14 27c4-9 8-12 10-12s6 3 10 12"></path>
+              <path d="M17 30h14"></path>
+            </svg>
+          </span>
+          <span>
+            <strong>NeuroGrip</strong>
+            <small>HAND FUNCTION LAB</small>
+          </span>
+        </button>
+
+        <nav class="nav" aria-label="主导航">
+          <button class="nav-item active" data-view="home" aria-label="训练概览">
+            <span class="nav-icon">⌂</span><span>概览</span>
+          </button>
+          <button class="nav-item" data-view="balloon" aria-label="热气球康复游戏">
+            <span class="nav-icon">◌</span><span>热气球</span>
+          </button>
+          <button class="nav-item" data-view="rhythm" aria-label="音乐节奏康复游戏">
+            <span class="nav-icon">♪</span><span>节奏训练</span>
+          </button>
+          <button class="nav-item" data-view="logs" aria-label="训练记录">
+            <span class="nav-icon">≡</span><span>训练记录</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-spacer"></div>
+
+        <section class="device-card" aria-label="传感器状态">
+          <div class="device-head">
+            <span class="pulse-dot"></span>
+            <span id="source-label">模拟传感器</span>
+          </div>
+          <div class="mini-label">实时压力</div>
+          <div class="mini-pressure">
+            <strong id="sidebar-pressure">0%</strong>
+            <div class="mini-track"><span id="sidebar-pressure-bar"></span></div>
+          </div>
+          <div class="device-meta">
+            <span>信号稳定度</span>
+            <strong id="sidebar-quality">98%</strong>
+          </div>
+        </section>
+
+        <p class="research-note">Research prototype · 非诊断或医疗设备</p>
+      </aside>
+
+      <main class="workspace">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow" id="page-eyebrow">NEUROGRIP / OVERVIEW</p>
+            <h1 id="page-title" tabindex="-1">训练概览</h1>
+          </div>
+          <div class="top-actions">
+            <span class="baseline-pill"><i></i>本次参考值已准备</span>
+            <button class="icon-button" id="sim-help-button" aria-label="模拟器操作说明">?</button>
+          </div>
+        </header>
+
+        <div class="ng-user"><span>当前档案　<b id="ng-owner">载入中…</b></span><a href="../../index.html">返回首页 / 切换档案</a>
+<label><input type="checkbox" disabled autocomplete="off" id="use-emg" style="min-height:0;width:20px;height:20px;vertical-align:middle"> 启用肌电辅助</label><small role="status" id="emg-info">仅使用力信号</small><span role="status" id="ng-status"></span><button hidden data-save-curve>下载上局曲线</button></div>
+        <section class="view active" id="view-home" aria-labelledby="page-title">
+          <div class="hero-panel">
+            <div class="hero-copy">
+              <span class="kicker">HAND FUNCTION · HOME PRACTICE</span>
+              <h2>让每一次握紧与松开，<em class="slogan-cn">都有迹可循。</em><br /><em>To make life more intelligent</em></h2>
+              <p>两个康复游戏共用一套压力信号与动作识别流程，让练习反馈更清楚，让跨日记录更可比较。</p>
+              <div class="hero-actions">
+                <button class="button primary" data-view="balloon">开始热气球训练 <span>→</span></button>
+                <button class="button ghost" data-view="rhythm">体验节奏训练</button>
+              </div>
+            </div>
+            <div class="hero-art" aria-hidden="true">
+              <div class="orbit orbit-one"></div>
+              <div class="orbit orbit-two"></div>
+              <div class="balloon-hero">
+                <span class="balloon-top"></span>
+                <span class="balloon-strings"></span>
+                <span class="balloon-basket"></span>
+              </div>
+              <div class="float-chip chip-pressure"><small>LIVE PRESSURE</small><strong id="hero-pressure">0.00</strong></div>
+              <div class="float-chip chip-quality"><small>SIGNAL</small><strong>稳定</strong></div>
+            </div>
+          </div>
+
+          <div class="sensor-strip">
+            <div class="sensor-main">
+              <div class="card-heading">
+                <div>
+                  <p class="eyebrow">SIMULATED SENSOR</p>
+                  <h3>实时压力输入</h3>
+                </div>
+                <span class="phase-chip" id="dashboard-phase">静息</span>
+              </div>
+              <div class="pressure-readout">
+                <strong id="dashboard-pressure">0.00</strong><span>/ 1.00</span>
+              </div>
+              <div class="pressure-scale"><span id="dashboard-pressure-fill"></span><i></i><i></i><i></i></div>
+              <label class="sim-control" for="pressure-slider">
+                <span>模拟握力</span>
+                <input aria-label="概览模拟握力" id="pressure-slider" type="range" min="0" max="1" step="0.01" value="0" />
+                <output id="slider-output">0%</output>
+              </label>
+              <p class="hint">按住 <kbd>Space</kbd> 模拟握紧，松开即释放；也可拖动滑杆模拟连续压力变化。</p>
+            </div>
+            <div class="sensor-metrics">
+              <div class="metric-card"><span>压力变化速度</span><strong id="dashboard-rate">+0.00</strong><small>压力每秒变化多少</small></div>
+              <div class="metric-card"><span>当前动作</span><strong id="dashboard-motion">平稳</strong><small>根据握力变化自动识别</small></div>
+              <div class="metric-card"><span>今日训练</span><strong id="today-count">0</strong><small>已保存的完整练习</small></div>
+            </div>
+          </div>
+
+          <div class="section-heading">
+            <div><p class="eyebrow">TWO MODES · ONE SENSOR</p><h3>选择训练方式</h3></div>
+            <span>同一信号流程，不同反馈目标</span>
+          </div>
+
+          <div class="game-grid">
+            <article class="game-card game-card-balloon">
+              <div class="game-visual balloon-preview" aria-hidden="true"><span class="preview-balloon"></span><span class="preview-cloud c1"></span><span class="preview-cloud c2"></span></div>
+              <div class="game-body">
+                <span class="tag warm">热气球康复游戏</span>
+                <h3>控制大师</h3>
+                <p>握紧升空并保持巡航3秒。达到目标后立即生成巡航得分与压力稳定性反馈。</p>
+                <div class="game-meta"><span>Canvas + 物理模型</span><span>约 30 秒</span></div>
+                <button class="button primary wide" data-view="balloon">进入训练</button>
+              </div>
+            </article>
+            <article class="game-card game-card-rhythm">
+              <div class="game-visual rhythm-preview" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+              <div class="game-body">
+                <span class="tag cool">音乐节奏康复游戏</span>
+                <h3>节奏大师</h3>
+                <p>跟随节拍完成短握和长握。系统依据动作起始与松手时间、保持稳定性评分。</p>
+                <div class="game-meta"><span>Web Audio API</span><span>约 30 秒</span></div>
+                <button class="button dark wide" data-view="rhythm">进入训练</button>
+              </div>
+            </article>
+          </div>
+
+          <div class="flow-panel">
+            <div><span>01</span><strong>压力输入</strong><small>模拟滑杆或ESP32数据</small></div>
+            <i></i>
+            <div><span>02</span><strong>动作识别</strong><small>握紧 · 保持 · 松开</small></div>
+            <i></i>
+            <div><span>03</span><strong>实时反馈</strong><small>游戏画面与声音</small></div>
+            <i></i>
+            <div><span>04</span><strong>训练回顾</strong><small>曲线、评分与反馈</small></div>
+          </div>
+        </section>
+
+        <section class="view" id="view-balloon" aria-labelledby="page-title">
+          <div class="game-layout">
+            <div class="canvas-card">
+              <div class="canvas-toolbar">
+                <div><span class="tag warm">BALLOON FLIGHT</span><strong>热气球康复游戏</strong></div>
+                <div class="toolbar-actions">
+                  <button class="button primary" id="balloon-start">开始训练</button>
+                  <button class="button ghost" id="balloon-reset">重置</button>
+                </div>
+              </div>
+              <div class="canvas-wrap">
+                <canvas id="balloon-canvas" aria-label="热气球训练游戏画面">热气球训练游戏需要支持Canvas的浏览器。</canvas>
+                <div class="canvas-tip" id="balloon-tip">按住 ↑ 或 W 开始握紧，让热气球升空</div>
+              </div>
+              <div class="mobile-sim desktop-sim"><span>模拟握力</span><input aria-label="气球模拟握力" id="mobile-pressure" type="range" min="0" max="1" step="0.01" value="0" /><output id="mobile-pressure-output">0%</output></div>
+            </div>
+            <aside class="hud-card">
+              <div class="hud-head"><div><p class="eyebrow">SESSION HUD</p><h3>本次练习</h3></div><span class="status-chip" id="balloon-status">未开始</span></div>
+              <div class="stage-list" id="balloon-stages">
+                <div class="stage active" data-stage="ready"><span>1</span><div><strong>准备</strong><small>保持放松，准备握紧</small></div></div>
+                <div class="stage" data-stage="launch"><span>2</span><div><strong>升空</strong><small>增加握力，让热气球上升</small></div></div>
+                <div class="stage" data-stage="cruise"><span>3</span><div><strong>巡航</strong><small>把压力保持在目标范围</small></div></div>
+                <div class="stage" data-stage="complete"><span>4</span><div><strong>完成</strong><small>巡航满3秒后自动计分</small></div></div>
+              </div>
+              <div class="progress-block"><div><span>巡航保持</span><strong id="balloon-hold-progress">0.0 / 3.0 s</strong></div><div class="progress-track"><span id="balloon-hold-bar"></span></div></div>
+              <div class="progress-block"><div><span>当前得分预估</span><strong id="balloon-live-score">—</strong></div></div>
+              <div class="pressure-box"><span>实时压力</span><div><strong id="balloon-pressure">0%</strong><small id="balloon-target-label">目标区 34%–62%</small></div><div class="pressure-track"><span id="balloon-pressure-bar"></span><i class="band" id="balloon-target-band"></i></div></div>
+              <div class="hud-tip"><span>小提示</span><p>“松开”不是立即归零。观察压力曲线，让下降更平缓。</p></div>
+            </aside>
+          </div>
+        </section>
+
+        <section class="view" id="view-rhythm" aria-labelledby="page-title">
+          <div class="game-layout">
+            <div class="canvas-card rhythm-card">
+              <div class="canvas-toolbar">
+                <div><span class="tag cool">RHYTHM TRAINING</span><strong>音乐节奏康复游戏</strong></div>
+                <div class="toolbar-actions">
+                  <button class="button dark" id="rhythm-start">开始训练</button>
+                  <button class="button ghost" id="rhythm-stop">停止</button>
+                </div>
+              </div>
+              <div class="canvas-wrap">
+                <canvas id="rhythm-canvas" aria-label="音乐节奏训练游戏画面">音乐节奏训练游戏需要支持Canvas的浏览器。</canvas>
+                <div class="canvas-tip" id="rhythm-tip">建议佩戴耳机。点击“开始训练”，跟随四拍预备拍进入节奏。</div>
+              </div>
+              <div class="pulse-console" aria-label="模拟动作控制台">
+                <button class="pulse-button" id="pulse-button" type="button">
+                  <span class="pulse-key">SPACE</span>
+                  <span class="pulse-copy"><strong>模拟握紧</strong><small>按住保持 · 松开即释放</small></span>
+                  <span class="pulse-indicator" aria-hidden="true"></span>
+                </button>
+                <label class="pulse-slider" for="rhythm-pressure">
+                  <span><strong>连续压力模拟</strong><small>用于模拟缓慢加力或松手</small></span>
+                  <div><input aria-label="节奏模拟握力" id="rhythm-pressure" type="range" min="0" max="1" step="0.01" value="0" /><output id="rhythm-pressure-output">0%</output></div>
+                </label>
+              </div>
+            </div>
+            <aside class="hud-card rhythm-hud">
+              <div class="hud-head"><div><p class="eyebrow">RHYTHM HUD</p><h3>节拍与动作</h3></div><span class="status-chip" id="rhythm-status">未开始</span></div>
+              <div class="score-pair"><div><span>当前得分</span><strong id="rhythm-score">0</strong></div><div><span>连击</span><strong id="rhythm-combo">0</strong></div></div>
+              <div class="rhythm-legend"><div><i class="short-note"></i><span>短音符：握紧一次</span></div><div><i class="long-note"></i><span>长音符：握紧并保持，拍尾松开</span></div></div>
+              <div class="rhythm-stats">
+                <div><span>准确率</span><strong id="rhythm-accuracy">—</strong></div>
+                <div><span>平均时间误差</span><strong id="rhythm-error">—</strong></div>
+                <div><span>保持稳定度</span><strong id="rhythm-hold">—</strong></div>
+                <div><span>音频时钟</span><strong id="rhythm-clock">72 BPM</strong></div>
+              </div>
+              <div class="hud-tip cool-tip"><span>动作识别</span><p>系统识别压力越过的时刻并与节拍比较，而不是用麦克风检测环境声音。</p></div>
+            </aside>
+          </div>
+        </section>
+
+        <section class="view" id="view-logs" aria-labelledby="page-title">
+          <div class="logs-toolbar">
+            <div><h2>训练记录</h2><p>所有数据只保存在当前浏览器中。导出不会上传到服务器。</p></div>
+            <div><button class="button ghost" id="export-csv">导出 CSV</button><button class="button dark" id="export-json">导出 JSON</button></div>
+          </div>
+          <section class="ng-user ng-monitor" aria-label="长期监测">
+<div><strong>长期监测</strong>　<label>来源 <select id="monitor-source"><option value="sim">模拟</option><option value="sensor">设备</option><option value="platform">平台</option></select></label></div>
+<a href="../../demo.html" target="_blank" rel="noopener">打开模型演示中心 ↗</a><strong role="status" id="monitor-state">读取中…</strong>
+<div id="monitor-detail"></div>
+<small>SynLong V3 · 模拟群体参考，仅供研究。每日取两款游戏各自最近一次指标齐全的有效记录。请保持同一只手和相同难度。肌电不参与预警。</small>
+<details><summary>最近 14 个训练日与单日累积峰值</summary><div id="monitor-history" style="white-space:pre-line"></div></details>
+<button disabled id="monitor-download">导出长期分析 JSON</button>
+</section><div class="logs-summary">
+            <div><span>已完成训练</span><strong id="logs-count">0</strong></div>
+            <div><span>热气球训练</span><strong id="logs-balloon-count">0</strong></div>
+            <div><span>节奏训练</span><strong id="logs-rhythm-count">0</strong></div>
+            <div><span>最近得分</span><strong id="logs-last-score">—</strong></div>
+          </div>
+          <div class="table-card">
+            <table>
+              <thead><tr><th>时间</th><th>训练</th><th>得分</th><th>时长</th><th>核心指标</th><th></th></tr></thead>
+              <tbody id="session-table"><tr><td colspan="6"><div class="empty-state">还没有训练记录。完成任一游戏后，结果会出现在这里。</div></td></tr></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <dialog aria-labelledby="result-title" id="result-dialog" class="result-dialog">
+      <div class="result-top">
+        <div><p class="eyebrow" id="result-eyebrow">SESSION COMPLETE</p><h2 id="result-title">训练完成</h2><p id="result-subtitle"></p></div>
+        <button class="dialog-close" id="result-close" aria-label="关闭结果">×</button>
+      </div>
+      <div class="result-score-row">
+        <div class="score-ring" id="result-score-ring"><div><strong id="result-score">0</strong><span id="result-score-label">综合得分</span></div></div>
+        <div class="result-metrics" id="result-metrics"></div>
+      </div>
+      <div class="curve-panel"><div class="curve-head"><strong>压力曲线回顾</strong><span id="curve-legend">压力 · 目标区</span></div><canvas aria-label="本局相对握持压力曲线" id="result-curve"></canvas></div>
+      <div class="feedback-panel"><h3>下次可以这样调整</h3><ul id="result-feedback"></ul></div>
+      <div class="ng-user"><strong role="status" id="monitor-result"></strong><span role="status" id="emg-result"></span><span role="status" id="ng-result-status"></span><button hidden data-save-curve>下载最近一局曲线</button></div><div class="result-actions"><button class="button primary" id="result-again">再练一次</button><button class="button ghost" id="result-logs">查看记录</button></div>
+    </dialog>
+
+    <dialog aria-label="模拟操作说明" id="sim-dialog" class="sim-dialog">
+      <button class="dialog-close" id="sim-close" aria-label="关闭说明">×</button>
+      <p class="eyebrow">SIMULATED SENSOR</p><h2>如何体验这款原型？</h2>
+      <p>原型没有连接真实握力球时，用键盘或滑杆模拟压力传感器。</p>
+      <ol><li>进入游戏后点击“开始训练”。</li><li>按住 <kbd>Space</kbd> 模拟握紧，松开时立即模拟释放。</li><li>节奏训练中也可以按住页面上的大号“模拟握紧”按钮；短音符轻按，长音符保持到拍尾再松开。</li><li>需要模拟缓慢加力或逐渐松手时，拖动页面上的压力滑杆。</li></ol>
+      <p class="dialog-note">这些操作只用于交互原型验证，不代表真实握力或医疗建议。</p>
+    </dialog>
+
+    <div id="toast" role="status" aria-live="polite"></div>
+    <script defer src="./identity.js"></script>
+    <script defer src="./emg.js"></script>
+    <script defer src="./monitor.js"></script><script defer src="./boot.js"></script>
+  </body>
+</html>

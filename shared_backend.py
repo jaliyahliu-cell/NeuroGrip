@@ -6,7 +6,7 @@ import uvicorn
 
 
 def ui_running():
-    for port in (8530,8531):
+    for port in (8534,8535):
         with socket.socket() as sock:
             sock.settimeout(.2)
             if sock.connect_ex(("127.0.0.1",port))==0:
@@ -15,7 +15,7 @@ def ui_running():
 
 
 async def main():
-    server=uvicorn.Server(uvicorn.Config("game_server:app",host="127.0.0.1",port=8008,access_log=False))
+    server=uvicorn.Server(uvicorn.Config("game_server:app",host="127.0.0.1",port=8010,access_log=False))
     task=asyncio.create_task(server.serve())
     last=time.monotonic()
     while not task.done():

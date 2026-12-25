@@ -1,0 +1,103 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><style>
+*{box-sizing:border-box}body{margin:0;color:#f1f8ff;font:15px/1.4 'Segoe UI',sans-serif}
+main{padding:20px;border-radius:24px;background:radial-gradient(ellipse at 55% 39%,#25587f,transparent 56%),#102941;height:614px;display:flex;flex-direction:column;gap:10px}
+small{font-size:11px;font-weight:700;letter-spacing:1.6px;color:#88dcd9}
+h2{letter-spacing:-.035em;font-size:26px;margin:0}
+nav{display:flex;border-radius:12px;padding:4px;background:#09213aa6;gap:3px}
+button{cursor:pointer;color:#dbeafa;font:600 14px 'Segoe UI',sans-serif;background:transparent;border:0;padding:8px 5px;border-radius:9px;flex:1}
+button:hover{background:#ffffff18}button[aria-pressed=true]{background:#d5f5ff;color:#113656}
+button:focus-visible,a:focus-visible{outline:2px solid #ffbf52}
+figure{flex:1;min-height:0;margin:0}
+figure>svg{width:100%;height:100%;display:block;overflow:visible}
+svg [tabindex]{cursor:pointer;stroke:transparent;stroke-linecap:round;outline:none}
+svg [tabindex]:is(:hover,:focus,.selected){stroke:#d0faff48}
+#layers{display:flex;flex-wrap:wrap;gap:3px}
+#layers button{font-size:13px;white-space:nowrap;border:1px solid #ffffff30}
+#layers button:before{content:'';display:inline-block;width:8px;height:8px;border-radius:8px;background:var(--dot);margin-right:5px}
+p{margin:0;color:#d3e5f6;font-size:14px;min-height:58px}
+footer{display:flex;align-items:center;justify-content:space-between;gap:8px}
+a{font-size:13px;color:#bfe3ff}#play{background:#21517a;flex:none;padding:9px 12px}
+[hidden]{display:none!important}
+@media(max-width:320px){main{padding:14px}#layers button{font-size:12px}p{min-height:78px}}
+</style>
+<main><div><small>RIGHT HAND · PALM VIEW</small><h2>Hand anatomy</h2></div>
+<nav><button data-mode="all">All</button><button data-mode="bones">Bones</button><button data-mode="nerves">Nerves</button></nav>
+<figure id="palm">HAND_ART</figure>
+<figure id="side" hidden><svg viewBox="0 0 310 275" role="img" aria-label="Side view of an index finger bending and straightening">
+<text x="155" y="24" fill="#bee4ff" font-size="14" text-anchor="middle">Index finger · Side view</text>
+<g stroke="#abdfff" stroke-width="19" stroke-linecap="round" fill="#f8ffff">
+<path d="M20 88H92"/><g id="base" transform="translate(92 88)">
+<path d="M0 0H85"/><g id="mid" transform="translate(85 0)">
+<path d="M0 0H57"/><g id="tip" transform="translate(57 0)">
+<path d="M0 0H39"/><circle r="8" stroke="#4e93bd" stroke-width="3"/></g>
+<circle r="9" stroke="#4e93bd" stroke-width="3"/></g>
+<circle r="10" stroke="#4e93bd" stroke-width="3"/></g></g></svg></figure>
+<div id="layers"><button data-mode="median" style="--dot:#ffbf52">Median nerve</button><button data-mode="ulnar" style="--dot:#47e7d3">Ulnar nerve</button></div>
+<p id="info" aria-live="polite"></p>
+<footer><button id="play">▷ Finger motion</button><a href="https://www.ncbi.nlm.nih.gov/sites/books/NBK547684/" target="_blank" rel="noopener noreferrer">Reference ↗</a></footer></main>
+<script>
+const $=q=>document.querySelector(q), svg=$('#palm svg'), group=svg.lastElementChild
+const [skin,bones,...paths]=group.children
+const median=paths.slice(10,20),ulnar=paths.slice(24)
+const notes={
+ all:'Hover or tap a finger to explore its bones. Choose a nerve to trace its path.',
+ bones:'Phalanges form the fingers, metacarpals the palm, and carpals the wrist.',
+ nerves:'Amber shows the median nerve. Teal shows the ulnar nerve. Selected sensory branches only.',
+ median:'Median nerve · Thumb, index, middle and the thumb side of the ring finger.',
+ ulnar:'Ulnar nerve · Little finger and the adjacent side of the ring finger.'
+}
+let mode='all',picked=-1,frame
+const names=['Thumb','Index','Middle','Ring','Little']
+const hits=['M32 209L99 299','M132 76L165 230','M210 39L217 216','M287 70L270 222','M370 150L314 248'].map((d,i)=>{
+ const hit=document.createElementNS(svg.namespaceURI,'path')
+ for(const [k,v] of Object.entries({d,fill:'none','stroke-width':42,tabindex:0,role:'button','aria-label':names[i]}))hit.setAttribute(k,v)
+ hit.onpointerenter=hit.onfocus=()=>focusFinger(i)
+ hit.onpointerleave=hit.onblur=()=>focusFinger(picked)
+ hit.onclick=()=>{picked=picked===i?-1:i;focusFinger(picked)}
+ hit.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();hit.onclick()}}
+ svg.append(hit);return hit
+})
+function focusFinger(i){
+ hits.forEach((h,j)=>h.classList.toggle('selected',j===i))
+ const start=[2,5,9,13,17,21]
+ Array.from(bones.children).forEach((b,j)=>{
+  b.style.opacity=i<0||j>=start[i]&&j<start[i+1]?1:.28
+ })
+ $('#info').textContent=i<0?notes[mode]:names[i]+' · '+(i===0?'2':'3')+' phalanges · '+(i<3?'Median nerve':i===3?'Median and ulnar nerves':'Ulnar nerve')
+}
+function choose(m){
+ stopMotion();mode=m;picked=-1
+ document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===m))
+ bones.style.opacity=['bones','all'].includes(m)?1:.24
+ paths.forEach(p=>p.style.display=m==='bones'||m==='median'&&paths.indexOf(p)>=20||m==='ulnar'&&paths.indexOf(p)<20?'none':'')
+ for(const p of [...median,...ulnar]){
+  p.getAnimations().forEach(a=>a.cancel())
+  if((median.includes(p)?'median':'ulnar')===m&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+   const length=p.getTotalLength()
+   p.animate([{strokeDasharray:length+'px',strokeDashoffset:length+'px'},{strokeDasharray:length+'px',strokeDashoffset:'0px'}],850)
+  }
+ }
+ focusFinger(-1)
+}
+function stopMotion(){
+ cancelAnimationFrame(frame);$('#palm').hidden=false;$('#side').hidden=true
+ $('#play').textContent='▷ Finger motion'
+}
+$('#play').onclick=()=>{
+ if(!$('#side').hidden){choose(mode);return}
+ $('#side').hidden=false;$('#palm').hidden=true
+ $('#play').textContent='■ Back to palm'
+ $('#info').textContent='Finger flexion and extension · Simplified joint motion, shown from the side.'
+ const start=performance.now()
+ function bend(t){
+  const phase=Math.min(1,(t-start)/3800),v=Math.sin(Math.PI*phase)**2
+  $('#base').setAttribute('transform','translate(92 88) rotate('+58*v+')')
+  $('#mid').setAttribute('transform','translate(85 0) rotate('+83*v+')')
+  $('#tip').setAttribute('transform','translate(57 0) rotate('+51*v+')')
+  if(phase<1)frame=requestAnimationFrame(bend);else choose(mode)
+ }
+ frame=requestAnimationFrame(bend)
+}
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>choose(b.dataset.mode))
+choose('all')
+</script></html>

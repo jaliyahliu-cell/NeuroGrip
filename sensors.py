@@ -15,6 +15,7 @@ from pydantic import BaseModel, Field
 router=APIRouter(tags=["NG1 USB input"])
 TIMEOUT=.5
 frames=deque(maxlen=2400)
+hall_samples=deque(maxlen=7)
 events=deque(maxlen=80)
 counts=dict(accepted=0,rejected=0,gaps=0,duplicates=0,restarts=0,timeouts=0,sockets=0)
 started=monotonic()
@@ -38,6 +39,7 @@ def reset():
     if test_start is not None:
         test_state="Interrupted"
     frames.clear()
+    hall_samples.clear()
     rest=held=rest_noise=test_start=None
     released=holding=False
     channel="hall_raw"
@@ -106,7 +108,14 @@ def ingest(line):
             log("Frame gap · incomplete grip discarded")
     if not device_id:
         reset()
-    value=grip(f[channel],rest,held)
+    sample=f[channel]
+    if channel=="hall_raw":
+        if flag or sample is None:
+            hall_samples.clear()
+        else:
+            hall_samples.append(sample)
+            sample=median(hall_samples)
+    value=grip(sample,rest,held)
     if held is not None and value is None:
         flag=flag or "missing"
     if flag:
@@ -135,6 +144,17 @@ def ingest(line):
             record.append(dict(elapsed_ms=elapsed,**f))
 
 
+def calibration_stats(values, control):
+    level=median(values)
+    if control!="hall_raw":
+        return level,max(values)-min(values)
+    # Ignore isolated ADC spikes, but reject drift across the 300 ms window.
+    ordered=sorted(values)
+    iqr=ordered[11]-ordered[3]
+    blocks=[median(values[i:i+5]) for i in (0,5,10)]
+    return level,max(iqr,max(blocks)-min(blocks))
+
+
 @router.post("/api/ng1/calibration/{step}")
 async def calibrate(step:Literal["rest","held"],control:Literal["hall_raw","fsr_raw"]="hall_raw"):
     global rest,held,rest_noise,channel,released,device_id
@@ -144,17 +164,26 @@ async def calibrate(step:Literal["rest","held"],control:Literal["hall_raw","fsr_
     values=[f[control] for _,f in window]
     if len(values)<15 or None in values or any(f["flag"] or f["device_id"]!=device_id for _,f in window):
         raise HTTPException(409,"Wait for 15 continuous samples on the selected channel.")
-    level=median(values)
-    noise=max(values)-min(values)
+    level,noise=calibration_stats(values,control)
     if step=="rest":
         channel=control
         rest,held,rest_noise=level,None,noise
     else:
         if rest is None or control!=channel:
             raise HTTPException(409,"Set rest on this channel first.")
-        if abs(level-rest)<=3*max(rest_noise,noise):
-            raise HTTPException(409,"Span too small relative to noise. Hold still and recalibrate.")
+        span=abs(level-rest)
+        limit=max(15 if control=="hall_raw" else 0,3*max(rest_noise,noise))
+        if span<=limit:
+            message=(f"Rest {rest}, held sample {level}. Span {span} must exceed {limit}. "
+                     f"Rest noise {rest_noise}, held noise {noise}. "
+                     + ("Release and repeat Set rest." if rest_noise>noise and 3*rest_noise>=span
+                        else "Hold a steady reference position and retry Set held."))
+            log(message)
+            raise HTTPException(409,message)
         held=level
+    hall_samples.clear()
+    if channel=="hall_raw":
+        hall_samples.extend(values[-hall_samples.maxlen:])
     released=False
     device_id="ng1-"+uuid4().hex
     log("NG1 "+channel+" · "+step+" recorded")
@@ -233,6 +262,7 @@ def diagnostics():
     return dict(**counts,uptime_s=int(now-started),last_age_ms=int((now-frames[-1][0])*1000) if frames else None,
                 rate_hz=round(hz,1) if hz else None,latest=f,events=list(events),
                 calibration=state,rest=rest,held=held,channel=channel,cycles=cycles,
+                hall_filter="median7",rest_noise=rest_noise,
                 test_state=test_state,recording=test_start is not None,record_count=len(record),
                 trace=[dict(seconds=round(s-now,3),fsr=r["fsr_raw"],hall=r["hall_raw"],emg=r["emg_raw"]) for s,r in recent])
 

@@ -1,0 +1,13 @@
+{
+  "name": "neurogrip-local-website",
+  "version": "3.1.0",
+  "private": true,
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node test.cjs && node tests/calibration.cjs && node tests/emg.cjs && node tests/monitor.cjs && node tests/emg.cjs && node tests/monitor.cjs",
+    "test:browser": "node tests/site.cjs && node tests/fallback.cjs && node tests/report.cjs && node tests/report.cjs && node tests/demo.cjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

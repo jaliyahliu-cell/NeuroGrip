@@ -15,7 +15,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 ROOT = Path(__file__).parent
 DB = ROOT / "live.sqlite3"
-app = FastAPI(title="NeuroGrip integration API", version="0.8")
+app = FastAPI(title="NeuroGrip integration API", version="1.0")
 app.include_router(hub.router)
 app.include_router(usb_device.router)
 Game = Literal["balloon_flight", "rhythm_training"]
@@ -183,6 +183,11 @@ async def record(request, call_next):
 async def diagnostics():
     d=hub.diagnostics()
     try:
+        d["ft_count"]=0
+        if sql("SELECT 1 FROM sqlite_master WHERE name='game_details'"):
+            d["ft_count"]=sql("""SELECT COUNT(*) AS n FROM game_details d
+                WHERE json_extract(details,'$.ft.version')='FT-1' AND (source='Practice' OR EXISTS
+                (SELECT 1 FROM game_runs r WHERE r.session_id=d.id AND r.state='finished'))""")[0]["n"]
         d["database"]=sql("""SELECT (SELECT COUNT(*) FROM sessions) AS practice,
             (SELECT COUNT(*) FROM game_runs WHERE state='finished') AS games,
             (SELECT COUNT(*) FROM reports WHERE module='motion') AS motion,
@@ -190,6 +195,15 @@ async def diagnostics():
     except sqlite3.Error:
         d["database"]=None
     return d
+
+
+from fastapi.responses import FileResponse
+
+
+@app.get("/games/{game}/app.bundle.js")
+def combined_game(game: Game):
+    # Serve the integration build while retaining both original FT-1 folders.
+    return FileResponse(ROOT / "replay-ft1.js", media_type="text/javascript", headers={"Cache-Control":"no-store"})
 
 
 hub.log("Input service started")

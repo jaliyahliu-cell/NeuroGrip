@@ -4,7 +4,7 @@ import streamlit as st
 
 def api(path, payload=None):
     body = json.dumps(payload).encode() if payload is not None else None
-    req = Request("http://127.0.0.1:8008"+path, data=body, headers={"Content-Type":"application/json"})
+    req = Request("http://127.0.0.1:8010"+path, data=body, headers={"Content-Type":"application/json"})
     with urlopen(req, timeout=2) as res:
         return json.load(res)
 
@@ -48,10 +48,10 @@ def stats(*items):
 
 
 def hero():
-    art=b64encode(Path(__file__).with_name("ball.svg").read_bytes()).decode()
-    st.html(f"""<section class="ng-hero"><img alt="" src="data:image/svg+xml;base64,{art}">
-    <div class="ng-copy"><div class="eyebrow">Hand rehabilitation</div>
-    <h1>Grip practice</h1><p>Increase grip, hold steady and release with guided practice.</p></div></section>""")
+    from urllib.parse import urlsplit
+    import streamlit.components.v1 as components
+    host=urlsplit(st.context.url or "").hostname or "127.0.0.1"
+    components.iframe(f"http://{host}:8010/games/grip.html",height=254)
 
 
 def mast(label):
@@ -59,4 +59,4 @@ def mast(label):
     dev=label=="Developer console"
     st.html(f"""<style>{css}</style><div class="mast {'dev' if dev else 'patient'}">
     <div class="brand">{icon('logo')}<span>Neuro<b>Grip</b></span></div>
-    <span class="tag">{'Developer console' if dev else 'Hand practice'}</span></div>""")
+    <span class="tag">{'Developer console' if dev else 'Hand training'}</span></div>""")

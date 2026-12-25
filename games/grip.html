@@ -1,0 +1,134 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><style>
+*{box-sizing:border-box}body{margin:0;font:16px 'Segoe UI',sans-serif;color:#102f52}
+main{height:254px;display:flex;align-items:center;justify-content:space-between;padding:0 4%;border-radius:24px;background:radial-gradient(circle at 84% 58%,#adede3,transparent 47%),linear-gradient(120deg,#e2eeff,#d4edff)}
+h1{font-size:clamp(26px,6.3vw,50px);letter-spacing:-.045em;margin:10px 0 4px;line-height:1.05}
+p{margin:8px 0 14px;max-width:275px;line-height:1.4;color:#34546b}
+#mode{display:inline-block;background:#ffffffbd;padding:5px 10px;border-radius:16px;font-size:12px;letter-spacing:1px;font-weight:700;color:#006b68}
+button{font:inherit;color:inherit;cursor:pointer;border:none;background:none;padding:0}
+#press{position:relative;width:min(43%,238px);flex-shrink:0;aspect-ratio:1;touch-action:none;user-select:none;-webkit-user-select:none;border-radius:50%}
+#press[aria-disabled=true]{cursor:default}
+#press svg{width:100%;position:absolute;inset:0;margin:auto;pointer-events:none}
+#press svg+svg{width:86%;filter:drop-shadow(0 8px 7px #10446924);animation:float 3.4s ease-in-out infinite}
+#meter{stroke:#087e83;stroke-linecap:round;transform:rotate(-90deg);transform-origin:center}
+@keyframes float{50%{transform:translateY(-5px);filter:drop-shadow(0 11px 9px #008b9040)}}
+#press.active svg+svg{animation:none}
+output{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
+small{font-size:14px;color:#355874}
+#motion{margin-top:10px;font-size:13px;text-decoration:underline;text-underline-offset:3px;display:block}
+@media(max-width:430px){body{font-size:14px}#press{width:44%}small{display:block}p{margin:7px 0}h1{font-size:24px}}
+</style>
+<main><div><span id="mode">DEMO</span><h1>Grip training</h1>
+<p id="help">Hold the ball to squeeze. Release to relax.</p>
+<output aria-live="off">0%</output> <small>Relative grip</small>
+<button id="motion">Pause motion</button></div>
+<button id="press" aria-label="Squeeze demo ball" aria-describedby="help">
+<svg viewBox="0 0 220 220" aria-hidden="true"><circle cx="110" cy="110" r="104" fill="#ffffff21" stroke="#ffffffaa" stroke-width="6"/><circle id="meter" cx="110" cy="110" r="104" fill="none" stroke-width="6" pathLength="100" stroke-dasharray="0 100"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 350">
+<title>NeuroGrip hand trainer</title>
+<defs>
+ <linearGradient id="ivory" x2=".22" y2="1"><stop stop-color="#fff"/><stop offset=".55" stop-color="#fbfaf4"/><stop offset="1" stop-color="#d9dcd7"/></linearGradient>
+ <linearGradient id="edge"><stop stop-color="#b5c2c5"/><stop offset=".23" stop-color="#ebedea"/><stop offset=".57" stop-color="#c3c8c5"/><stop offset=".86" stop-color="#f7f6ed"/><stop offset="1" stop-color="#b6bec0"/></linearGradient>
+ <linearGradient id="side" x2=".1" y2="1"><stop stop-color="#929c9d"/><stop offset=".42" stop-color="#d3d7d5"/><stop offset="1" stop-color="#a6b4b4"/></linearGradient>
+ <radialGradient id="gold" cx=".33" cy=".25" r=".77"><stop stop-color="#fff082"/><stop offset=".29" stop-color="#ffdf38"/><stop offset=".62" stop-color="#f9c818"/><stop offset=".88" stop-color="#d39909"/><stop offset="1" stop-color="#b6820b"/></radialGradient>
+ <linearGradient id="string" x2="0" y2="1"><stop stop-color="#d7c9a3"/><stop offset=".32" stop-color="#fffce1"/><stop offset=".8" stop-color="#eae3bb"/><stop offset="1" stop-color="#bdaf84"/></linearGradient>
+ <filter id="blur" x="-50%" y="-200%" width="200%" height="500%"><feGaussianBlur stdDeviation="9"/></filter>
+ <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".56" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+ <clipPath id="clip"><circle cx="275" cy="172" r="108"/></clipPath>
+ <path id="seam" d="M184 101C161 190 359 133 330 275"/>
+ <path id="ties" d="M240 62Q179 166 237 282M322 63Q397 164 321 277"/>
+</defs>
+<circle cx="262" cy="168" r="151" fill="#fff" opacity=".25"/>
+<circle cx="262" cy="168" r="140" fill="none" stroke="#fff" opacity=".61"/>
+<ellipse cx="224" cy="317" rx="148" ry="10" fill="#164854" opacity=".23" filter="url(#blur)"/>
+<g transform="rotate(-5 220 175)">
+ <!-- Open frame, rear upright and palm support -->
+ <path d="M52 61L154 53V277L55 290Z" fill="url(#side)"/>
+ <path d="M58 66H127V283H58Z" fill="url(#ivory)"/>
+ <path d="M42 274L78 257H369L385 269V281Q385 287 373 288L139 295L111 308H52Q42 308 42 297Z" fill="url(#edge)" stroke="#a0b0b4"/>
+ <path d="M43 273L80 254H362Q379 255 385 269L370 275L131 282L108 295H43Z" fill="url(#ivory)"/>
+ <path d="M66 208H118V283H106V222H69Z" fill="#829294"/>
+ <path d="M51 194H119V290H105V221H65V291H51Z" fill="url(#ivory)"/>
+ <path d="M47 91L73 77H157V197L127 216L47 206Z" fill="url(#side)"/>
+ <rect x="44" y="89" width="85" height="125" rx="6" fill="url(#ivory)" stroke="#cccfca"/>
+ <path d="M48 91H125M48 93V205" fill="none" stroke="white" stroke-width="3"/>
+ <path d="M130 94L156 81V195L130 211Z" fill="#bac3c3"/>
+ <path d="M190 265L212 251H339L358 266L342 279H201Z" fill="url(#edge)"/>
+ <ellipse cx="274" cy="265" rx="76" ry="9" opacity=".32" fill="#604e14" filter="url(#blur)"/>
+ <g clip-path="url(#clip)">
+  <circle cx="275" cy="172" r="108" fill="url(#gold)"/>
+  <path d="M170 65H380" stroke="#8c6112" stroke-width="45" opacity=".5" filter="url(#blur)"/>
+  <path d="M169 261Q290 299 381 214" stroke="#ffe158" stroke-width="8" fill="none" filter="url(#blur)"/>
+  <rect x="164" y="62" width="222" height="222" filter="url(#grain)" opacity=".19" style="mix-blend-mode:multiply"/>
+  <g fill="none">
+   <use href="#seam" stroke="#a37b21" stroke-width="12" opacity=".57"/>
+   <use href="#seam" stroke="url(#string)" stroke-width="7" transform="translate(0 2)"/>
+   <use href="#ties" stroke="#926912" opacity=".32" stroke-width="5" transform="translate(2 1)"/>
+  </g>
+ </g>
+ <use href="#ties" stroke="url(#string)" stroke-width="3.6" fill="none"/>
+ <path d="M203 274H350L339 289H214Z" fill="url(#edge)"/>
+ <path d="M211 275H342" stroke="#fff" stroke-width="3"/>
+ <path d="M195 60L209 82Q273 68 344 83L366 55Z" fill="url(#side)"/>
+ <path d="M41 38L75 27H380Q407 28 412 45L388 60L138 68L123 82H53L41 68Z" fill="url(#edge)" stroke="#aab7b9"/>
+ <path d="M41 38L70 24H381Q406 25 412 44L382 48L137 53L119 64H42Z" fill="url(#ivory)"/>
+ <path d="M42 40H125L147 30H374" fill="none" stroke="white" stroke-width="3"/>
+ <path d="M183 51Q184 25 207 23L230 16H353Q370 17 374 31V53Z" fill="url(#ivory)" stroke="#d6dcd9"/>
+ <path d="M187 52H372V62Q370 68 353 68H203L186 62Z" fill="url(#edge)"/>
+ <path d="M270 17L281 8L290 17" fill="none" stroke="#fffdf3" stroke-width="5"/>
+ <rect x="264" y="284" width="18" height="12" rx="3" fill="url(#ivory)" stroke="#bcc5c5"/>
+</g>
+</svg>
+</button></main>
+<script>
+const $=q=>document.querySelector(q), press=$('#press'), art=press.lastElementChild.lastElementChild
+const parts=[...art.children], ball=parts.slice(12,14), lid=parts.slice(16,23)
+let live=false,held=false,target=0,value=0,paused=matchMedia('(prefers-reduced-motion: reduce)').matches
+function draw(){
+ const v=paused?0:value
+ for(const part of ball)part.setAttribute('transform','translate(275 280) scale('+(1+.085*v)+' '+(1-.18*v)+') translate(-275 -280)')
+ for(const part of lid)part.setAttribute('transform','translate(0 '+39*v+')')
+ $('#meter').setAttribute('stroke-dasharray',Math.round(value*100)+' 100')
+ $('output').textContent=Math.round(value*100)+'%'
+ press.classList.toggle('active',paused||live||value>.001)
+ $('#motion').textContent=paused?'Enable motion':'Pause motion'
+}
+function release(){held=false;if(!live)target=0}
+press.onpointerdown=e=>{if(live||e.button!==0)return;press.setPointerCapture(e.pointerId);held=true}
+press.onlostpointercapture=press.onpointerup=press.onpointercancel=window.onblur=release
+press.onkeydown=e=>{if([' ','Enter'].includes(e.key)){e.preventDefault();if(!live)held=true}}
+press.onkeyup=press.onblur=release
+$('#motion').onclick=()=>{paused=!paused;draw()}
+let prev=performance.now()
+function tick(t){
+ const dt=Math.min(50,t-prev);prev=t
+ if(held&&!live)target=Math.min(1,target+dt/1400)
+ if(value!==target){
+  value=paused||Math.abs(target-value)<.001?target:value+(target-value)*(1-Math.exp(-dt/(live?50:90)))
+  draw()
+ }
+ requestAnimationFrame(tick)
+}
+function update(f){
+ const ok=f?.connected===true&&Number.isFinite(f.normalized_force)
+ if(ok!==live){
+  live=ok;held=false;value=target=0
+  $('#mode').textContent=live?'LIVE · USB':'DEMO'
+  $('#help').textContent=live?'Squeeze your connected ball to see your grip.':'Hold the ball to squeeze. Release to relax.'
+  press.setAttribute('aria-disabled',String(live))
+  press.setAttribute('aria-label',live?'Live grip display':'Squeeze demo ball')
+  draw()
+ }
+ if(live)target=Math.max(0,Math.min(1,f.normalized_force))
+}
+async function poll(){
+ if(!document.hidden){
+  try{
+   const r=await fetch('/api/sensors/latest',{cache:'no-store',signal:AbortSignal.timeout(550)})
+   update(r.ok?await r.json():null)
+  }catch{update(null)}
+ }
+ setTimeout(poll,live?80:900)
+}
+document.onvisibilitychange=()=>{if(document.hidden){release();update(null)}}
+draw();requestAnimationFrame(tick);poll()
+</script></html>

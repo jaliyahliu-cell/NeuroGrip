@@ -14,3 +14,13 @@ __pycache__/
 *.csv
 frames.json
 *.zip
+
+*.key
+*.sqlite
+*.sqlite-*
+!Agent/.env.example
+!AI Rehabilitation Coach Agent/Knowledge Base/neurogrip.sqlite3
+!06_Checks/验收.csv
+!games/website/balloon.csv
+!games/website/rhythm.csv
+!games/website/reference/fits.csv

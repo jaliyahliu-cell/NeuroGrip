@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>NeuroGrip 入门引导</title>
+    <style>
+      html, body { margin: 0; background: #0f2635; color: #fff; font-family: "Microsoft YaHei", Arial, sans-serif; }
+      canvas { display: block; width: 100vw; height: 100vh; object-fit: contain; }
+      body.recording { overflow: hidden; }
+      #record {
+        position: fixed; right: 14px; bottom: 14px; padding: 10px 16px; color: white;
+        background: #ef795d; border: 0; border-radius: 12px; cursor: pointer;
+      }
+      body.recording #record { display: none; }
+    </style>
+  </head>
+  <body>
+    <canvas id="canvas" width="1280" height="720"></canvas>
+    <button id="record">录制10秒WebM</button>
+    <script>
+      const params = new URLSearchParams(location.search);
+      const game = params.get("game") === "rhythm" ? "rhythm" : "balloon";
+      const canvas = document.getElementById("canvas");
+      const ctx = canvas.getContext("2d");
+      const W = canvas.width;
+      const H = canvas.height;
+      const scenes = game === "balloon" ? [
+        ["1", "认识控制大师", "用握力控制热气球的高度"],
+        ["2", "握紧，让热气球升空", "看到目标区后，放轻一点并保持稳定"],
+        ["3", "保持在目标区约3秒", "不要太用力，也不要让热气球掉下去"],
+        ["4", "达到3秒后结束", "不用等待落地，结果会自动出现"],
+        ["5", "训练后查看记录", "可以看压力曲线和下一步建议"]
+      ] : [
+        ["1", "认识节奏大师", "跟着音乐和音符完成握紧、松开"],
+        ["2", "蓝色短音符", "看到蓝色圆点到达识别线时，握紧一次再松开"],
+        ["3", "红色长音符", "按住并保持，到音符末尾再慢慢松开"],
+        ["4", "使用模拟握紧按钮", "可以按住空格或页面上的大按钮"],
+        ["5", "先求准时，再求稳定", "节奏太快时可以暂停或稍后再练"]
+      ];
+      let startTime = performance.now();
+      let recording = false;
+      let recorder = null;
+      let chunks = [];
+
+      function roundedRect(x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, r);
+      }
+
+      function drawBalloon(x, y, scale, pressure = 0.55) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(scale, scale);
+        const fill = ctx.createLinearGradient(-70, -90, 70, 90);
+        fill.addColorStop(0, "#ffd391");
+        fill.addColorStop(0.58, "#f5a06f");
+        fill.addColorStop(1, "#df6c5e");
+        ctx.fillStyle = fill;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 74, 90, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "rgba(255,255,255,.14)";
+        ctx.beginPath();
+        ctx.ellipse(-20, -12, 22, 62, 0.16, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(255,255,255,.74)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-26, 75); ctx.lineTo(-17, 119);
+        ctx.moveTo(26, 75); ctx.lineTo(17, 119);
+        ctx.stroke();
+        ctx.fillStyle = "#8f542f";
+        roundedRect(-23, 115, 46, 33, 7);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawRhythm(time) {
+        const lane = 980;
+        const hitY = 530;
+        ctx.fillStyle = "rgba(78,157,187,.15)";
+        ctx.fillRect(lane - 74, 125, 148, 470);
+        ctx.strokeStyle = "rgba(200,235,245,.25)";
+        ctx.beginPath();
+        ctx.moveTo(lane, 125); ctx.lineTo(lane, 595);
+        ctx.stroke();
+        const notes = [
+          { type: "short", x: lane - 120, y: 300 },
+          { type: "short", x: lane, y: 390 },
+          { type: "long", x: lane + 120, y: 350 }
+        ];
+        for (const note of notes) {
+          if (note.type === "short") {
+            const g = ctx.createLinearGradient(note.x - 30, note.y - 30, note.x + 30, note.y + 30);
+            g.addColorStop(0, "#82d9df");
+            g.addColorStop(1, "#4e9dbb");
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(note.x, note.y, 34, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            const g = ctx.createLinearGradient(0, note.y - 70, 0, note.y + 90);
+            g.addColorStop(0, "#ffd18f");
+            g.addColorStop(1, "#e97c67");
+            ctx.fillStyle = g;
+            roundedRect(note.x - 26, note.y - 70, 52, 160, 26);
+            ctx.fill();
+          }
+        }
+        const pulse = 1 + Math.sin(time * Math.PI * 2) * 0.08;
+        ctx.strokeStyle = "#9fe0e8";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(lane, hitY, 52 * pulse, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      function draw(time = 0) {
+        time = Math.max(0, Math.min(10, time));
+        const index = Math.min(scenes.length - 1, Math.floor(time / 2));
+        const local = time - index * 2;
+        const bg = ctx.createLinearGradient(0, 0, W, H);
+        bg.addColorStop(0, "#102635");
+        bg.addColorStop(0.55, "#132d3c");
+        bg.addColorStop(1, game === "balloon" ? "#246b8a" : "#163d54");
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = "rgba(78,157,187,.16)";
+        ctx.beginPath();
+        ctx.arc(1090, 110, 240, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#b9d9e8";
+        ctx.font = "700 24px Microsoft YaHei, Arial";
+        ctx.fillText("NEUROGRIP  /  10秒入门", 70, 76);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "700 58px Microsoft YaHei, Arial";
+        ctx.fillText(scenes[index][1], 70, 192);
+        ctx.fillStyle = "#c7dce6";
+        ctx.font = "400 31px Microsoft YaHei, Arial";
+        ctx.fillText(scenes[index][2], 72, 258);
+        ctx.fillStyle = "#ef795d";
+        ctx.beginPath();
+        ctx.arc(112, 344, 38, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "700 34px Georgia, serif";
+        ctx.textAlign = "center";
+        ctx.fillText(scenes[index][0], 112, 356);
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#9ab8c7";
+        ctx.font = "400 23px Microsoft YaHei, Arial";
+        ctx.fillText(game === "balloon" ? "握紧  ·  保持  ·  松开" : "看音符  ·  握紧  ·  松开", 72, 642);
+        if (game === "balloon") {
+          const lift = 0.45 + local * 0.11;
+          const y = 545 - lift * 190;
+          ctx.fillStyle = "rgba(255,255,255,.10)";
+          ctx.fillRect(800, 310, 310, 90);
+          drawBalloon(955, y, 1.18);
+          ctx.strokeStyle = "#f2bd6b";
+          ctx.lineWidth = 3;
+          ctx.setLineDash([10, 9]);
+          ctx.strokeRect(800, 310, 310, 90);
+          ctx.setLineDash([]);
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "700 24px Arial";
+          ctx.fillText(`${Math.min(3, Math.max(0, local * 1.5)).toFixed(1)} / 3.0 秒`, 1070, 470);
+        } else {
+          drawRhythm(local / 2);
+        }
+        ctx.fillStyle = "rgba(255,255,255,.14)";
+        roundedRect(70, 676, 1140, 10, 5);
+        ctx.fill();
+        ctx.fillStyle = "#4e9dbb";
+        roundedRect(70, 676, 1140 * (time / 10), 10, 5);
+        ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "700 18px Arial";
+        ctx.fillText(`${Math.ceil(10 - time)}s`, 1170, 650);
+      }
+
+      function preview(now) {
+        if (!recording) {
+          const elapsed = ((now - startTime) / 1000) % 10;
+          draw(elapsed);
+        }
+        requestAnimationFrame(preview);
+      }
+
+      document.getElementById("record").addEventListener("click", () => {
+        const mime = MediaRecorder.isTypeSupported("video/webm;codecs=vp9")
+          ? "video/webm;codecs=vp9"
+          : "video/webm";
+        recorder = new MediaRecorder(canvas.captureStream(30), { mimeType: mime, videoBitsPerSecond: 1800000 });
+        chunks = [];
+        recorder.ondataavailable = (event) => { if (event.data.size) chunks.push(event.data); };
+        recorder.onstop = () => {
+          const blob = new Blob(chunks, { type: "video/webm" });
+          const link = document.createElement("a");
+          link.href = URL.createObjectURL(blob);
+          link.download = `onboarding-${game}.webm`;
+          link.click();
+        };
+        recording = true;
+        document.body.classList.add("recording");
+        startTime = performance.now();
+        recorder.start(100);
+        const recordFrame = (now) => {
+          const elapsed = (now - startTime) / 1000;
+          draw(elapsed);
+          if (elapsed < 10.2) requestAnimationFrame(recordFrame);
+          else {
+            recording = false;
+            recorder.stop();
+            startTime = performance.now();
+          }
+        };
+        requestAnimationFrame(recordFrame);
+      });
+      requestAnimationFrame(preview);
+    </script>
+  </body>
+</html>

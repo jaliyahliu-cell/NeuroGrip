@@ -1,0 +1,16 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NeuroGrip · 模型演示中心</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff5f4;color:#163642;font:16px/1.6 system-ui,sans-serif}main{max-width:1080px;margin:auto;padding:24px 4%}nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}a{color:#09645e}h1{font-size:clamp(26px,4vw,38px);margin:24px 0 4px}h2{font-size:18px;margin:0 0 8px}p{margin:5px 0 12px}small,summary{color:#46616a}section{background:white;border:1px solid #d4e3e1;border-radius:17px;padding:18px;margin:14px 0}button,select{font:inherit;color:inherit;cursor:pointer;background:white;border:1px solid #afc9c6;border-radius:10px;padding:9px 14px}button[aria-pressed=true],#play{background:#075e59;color:white}#scenes{justify-content:start;margin:18px 0}input{width:100%;accent-color:#08776d}#mix{height:12px;border-radius:12px;background:#455cb0;overflow:hidden;margin:12px 0}#share{height:100%;background:#078475}#status{font-weight:bold;color:#924419}.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}.legend span{border-bottom:3px solid}svg{width:100%;display:block;touch-action:pan-y;cursor:crosshair}summary{cursor:pointer}b{font-variant-numeric:tabular-nums}#note{color:#41616b}button:focus-visible,a:focus-visible{outline:3px solid #db820f}
+</style>
+<main id="demo-root"><nav><a href="index.html">← NeuroGrip 首页</a><small>独立演示 · 仅内存运行 · 不读写个人档案</small></nav>
+<h1>模型演示中心</h1><p>点击情景，生成 60 天双游戏指标。拖动时间轴，观察个人参考如何建立，以及连续变化何时触发提醒。</p>
+<div id="scenes" class="row"></div><p id="note"></p>
+<section><div class="row"><button id="play">从头播放</button><b id="day"></b><span id="status" role="status"></span><button id="reset">重置演示</button></div>
+<input id="slider" type="range" min="1" max="60" value="60" aria-label="查看第几天"><div class="row"><small>第 1 天</small><small id="first"></small><small>第 60 天</small></div></section>
+<section><div class="row"><h2>01　群体与个人参考</h2><select id="channel" aria-label="分析通道"><option>握力控制</option><option>节奏时序</option></select></div>
+<div class="row"><b id="personal"></b><b id="group"></b></div><div id="mix"><div id="share"></div></div><p id="history"></p>
+<div class="legend" id="key1"></div><div id="chart1"></div><p id="values"></p><small>指数越高表示误差越大。首日只用模拟群体均值。前 15 天的有效历史各占一份，群体占一份，当天不进入自身参考。第 16 天起固定。</small></section>
+<section><h2>02　CUSUM 如何确认持续变化</h2><div class="legend" id="key2"></div><div id="chart2"></div><p id="score"></p><small>每个通道把当日标准化偏差限制在 ±3，扣除 0.65 后累加，最低归零。每日取两通道较大值，连续两天都超过阈值才确认。红点标出已确认日。</small></section>
+<section><details><summary>查看所选日的八项模拟指标与计算过程</summary><div id="metrics"></div></details></section>
+<small>SynLong V3 Mixed · 直接合成指标，未生成传感器波形。演示情景不代表真实患者或医学正常范围。固定示例便于重复讲解，不能用于估计准确率。</small></main>
+<script src="games/shared/monitor.js"></script><script src="demo.js"></script></html>

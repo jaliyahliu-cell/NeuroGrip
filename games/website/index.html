@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NeuroGrip · Local Website</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%230f766e'/%3E%3Cpath d='M20 37c5-12 8-15 12-15s7 3 12 15M24 41h16' fill='none' stroke='%23ffd18e' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="./site.css" />
+  <link rel="stylesheet" href="./games/shared/access.css"></head>
+  <body>
+    <main class="page">
+      <div class="topline">
+        <div class="brand"><span class="brand-mark">N</span><span>NeuroGrip</span></div>
+        <span>RBCC 2026 · LOCAL TRAINING PROTOTYPE</span>
+      </div>
+
+      <a href="./demo.html" style="display:inline-block;background:#125956;color:white;padding:12px 20px;border-radius:12px;text-decoration:none">模型演示中心　·　模拟 60 天 →</a><section class="ng-user" aria-label="本地训练档案">
+<label>当前档案 <select id="ng-picker"><option>正在读取…</option></select></label>
+<form id="ng-create"><input id="ng-name" aria-label="新档案昵称或编号" maxlength="32" required placeholder="昵称或编号"><button>新建并使用</button></form>
+<a href="./games/shared/calibration.html">握力测量档案</a>
+<small>不同档案分别保存训练。访客使用共用记录，个人训练请先新建或选择档案。</small>
+<span id="ng-status" role="status"></span></section>
+<section class="hero">
+        <div class="hero-copy">
+          <span class="kicker">HAND FUNCTION · HOME PRACTICE</span>
+          <h1>让每一次握紧与松开，<em class="slogan-cn">都有迹可循。</em><br /><em>To make life more intelligent</em></h1>
+          <p>每次完成热气球或音乐节奏训练后，系统会自动保存压力曲线和表现结果。你可以回看变化，也可以选择两次训练进行对比。</p>
+        </div>
+        <div class="hero-art" aria-hidden="true"><span class="ring"></span><span class="balloon"></span></div>
+      </section>
+
+      <div class="section-title">
+        <h2>选择训练</h2>
+        <span>所有数据在浏览器本地处理</span>
+      </div>
+
+      <section class="cards">
+        <a class="card balloon-card" href="./games/balloon_flight/index.html">
+          <div class="card-art"><span class="mini-balloon"></span></div>
+          <div class="card-copy">
+            <span class="tag">热气球康复游戏</span>
+            <h3>控制大师</h3>
+            <p>通过握紧和松开控制高度，在目标范围保持约三秒。训练后可以看力气是否合适、保持是否平稳。</p>
+            <div class="enter">进入热气球训练 →</div>
+          </div>
+        </a>
+
+        <a class="card rhythm-card" href="./games/rhythm_training/index.html">
+          <div class="card-art"><div class="notes"><span></span><span></span><span></span></div></div>
+          <div class="card-copy">
+            <span class="tag">音乐节奏康复游戏</span>
+            <h3>节奏大师</h3>
+            <p>跟着节拍握紧和松开。蓝色短音符练习快速反应，红色长音符练习保持和按时松手。</p>
+            <div class="enter">进入节奏训练 →</div>
+          </div>
+        </a>
+      </section>
+
+      <section class="tools">
+        <div>
+          <h3>训练记录与曲线对比</h3>
+          <p>进入任一游戏并完成训练后，打开“训练记录”即可查看自动保存的压力曲线、表现结果和下一步建议。</p>
+        </div>
+        <div class="downloads">
+          <a href="./games/shared/calibration.html">开始模拟握力测量</a>
+          <a href="./balloon.csv" download>查看气球样例 CSV</a>
+          <a href="./rhythm.csv" download>查看节奏样例 CSV</a>
+        </div>
+      </section>
+
+      <section class="difficulty-guide">
+        <div><span class="guide-label">控制大师 · 难度说明</span><h3>目标范围如何变化</h3><p>默认目标中心是50%，允许范围是32.5%–67.5%。每一局开始后难度保持不变。</p></div>
+        <div class="difficulty-rules"><div><strong>85分及以上</strong><span>下一局目标上下限各向内收2个百分点</span></div><div><strong>60分以下</strong><span>下一局目标上下限各向外放2个百分点</span></div><div><strong>60–84分</strong><span>保持当前难度，不收紧也不放宽</span></div></div>
+      </section>
+
+      <p class="footnote">训练分数用于观察本次任务表现，不用于疾病诊断，也不能单独证明康复效果。建议使用 Chrome 或 Edge 体验。</p>
+    <details><summary>旧版数据</summary><p>旧记录没有档案标记，请仅在有权访问本机全部旧记录时导出。</p><button id="ng-legacy">导出未归属旧记录</button></details></main>
+  <script src="./games/shared/identity.js"></script></body>
+</html>

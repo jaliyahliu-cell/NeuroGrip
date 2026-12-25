@@ -215,3 +215,21 @@ background:white;border:1px solid var(--line)!important;box-shadow:0 5px 18px #1
 .st-key-card_balloon_flight [data-testid="stCaptionContainer"] p,.st-key-card_rhythm_training [data-testid="stCaptionContainer"] p{color:#48647e}
 .st-key-gamebar{position:sticky;top:0;z-index:10;background:#f3f7fb;padding:4px 0}
 .st-key-gamebar button{white-space:nowrap}
+
+@media(max-width:900px){
+ .st-key-topnav [data-testid="stHorizontalBlock"]{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .st-key-topnav [data-testid="stColumn"]{width:100%!important}
+}
+
+.coach-head h1{display:flex;align-items:center;gap:10px;line-height:1.15}
+.coach-head h1 img{width:clamp(44px,4vw,62px);flex:none}
+@media (orientation:portrait),(max-width:759px){
+  .coach-head span{position:static;display:inline-block;margin-top:10px}
+}
+@media (max-width:1050px) and (orientation:landscape){
+  .coach-head h1{font-size:clamp(20px,2.5vw,26px);gap:6px}
+  .coach-head h1 img{width:36px}
+}
+
+.coach-head span{position:static;display:inline-block;margin-top:10px}
+.coach-head h1{padding-right:0}

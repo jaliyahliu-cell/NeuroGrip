@@ -1,4 +1,5 @@
 @echo off
 cd /d "%~dp0"
-python launch.py user
+if not exist ".venv\Scripts\python.exe" (echo Run Setup.bat first & pause & exit /b 1)
+".venv\Scripts\python.exe" launch.py user
 if errorlevel 1 pause

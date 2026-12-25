@@ -73,12 +73,29 @@ def check():
     feed(1050,n=15)
     assert not h.current() and h.raw()["grip"] is None
     calibrate("rest","fsr_raw",409)
+    for v in [1040]*7+[947]+[1040]*7:
+        feed(v)
+    calibrate("rest")
+    feed(1045,n=15)
+    calibrate("held",code=409)
+    for v in range(1050,1125,5):
+        feed(v)
+    calibrate("held",code=409)
+    assert h.held is None
+    for v in [1085]*7+[1147]+[1085]*7:
+        feed(v)
+    calibrate("held")
+    assert (h.rest,h.held)==(1040,1085)
+    feed(1040,n=7)
+    feed(1147)
+    assert h.current()["grip"]==0 and h.raw()["hall_raw"]==1147
+    feed(1050,n=15)
     calibrate("rest")
     feed(1050,n=15)
     calibrate("held",code=409)
     feed(650,n=15)
     calibrate("held")
-    feed(1050)
+    feed(1050,n=7)
     assert h.current()["grip"]==0
     assert c.post("/api/ng1/test").status_code==200
     for _ in range(5):
@@ -95,10 +112,11 @@ def check():
         assert c.post("/api/games/sessions/"+sid+"/start").status_code==200
         with c.websocket_connect("/ws/sensors?session_id="+sid) as ws:
             assert ws.receive_json()["grip"]==0
-            feed(930)
-            assert ws.receive_json()["grip_event"]
-            feed(990)
-            assert ws.receive_json()["release_event"]
+            feed(930,n=4)
+            assert [ws.receive_json()["grip_event"] for _ in range(4)]==[False,False,False,True]
+            feed(990,n=4)
+            assert [ws.receive_json()["release_event"] for _ in range(4)]==[False,False,False,True]
+            feed(1050,n=7)
             result=dict(**user,session_id=sid,score=71,accuracy_pct=65,duration_s=12)
             assert c.post("/api/games/results",json=result).status_code==200
     assert all(r["channel"]=="hall_raw" for r in c.get("/api/users/isolated/games").json())

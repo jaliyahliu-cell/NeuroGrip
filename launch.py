@@ -10,7 +10,7 @@ root=Path(__file__).resolve().parent
 os.chdir(root)
 if (root/".deps").exists():
     os.environ["PYTHONPATH"]=str(root/".deps")+os.pathsep+os.environ.get("PYTHONPATH","")
-apps={"user":8530,"developer":8531}
+apps={"user":8534,"developer":8535}
 mode=sys.argv[1] if len(sys.argv)>1 else "all"
 selected=apps if mode=="all" else {mode:apps[mode]}
 children=[]
@@ -41,7 +41,35 @@ def ensure(url,args,marker=b"ok",background=False):
 
 
 try:
-    ensure("http://127.0.0.1:8008/health",["shared_backend"],b"neurogrip-ng1",True)
+    ensure("http://127.0.0.1:8010/health",["shared_backend"],b"neurogrip-ng1",True)
+    # Optional local NeuroGrip backend, shared with the desktop integration.
+    agent = root / "Agent"
+    exe = agent / ".venv/Scripts/python.exe"
+    os.environ["NEUROGRIP_AGENT_PYTHON"]=str(exe)
+    if "user" in selected and not exe.is_file():
+        raise RuntimeError("Run Setup.bat first.")
+    if "user" in selected and exe.is_file() and (root/"agent.port").is_file():
+        health = "http://127.0.0.1:8017/health"
+        if not ready(health,b"attachments"):
+            proc = subprocess.Popen([str(exe),"-B","agent_api.py"],cwd=agent)
+            children.append(proc)
+            for _ in range(60):
+                if ready(health,b"attachments") or proc.poll() is not None:
+                    break
+                time.sleep(.2)
+            if proc.poll() is not None:
+                children.remove(proc)
+    if "user" in selected and not exe.is_file():
+        raise RuntimeError("Run Setup.bat first.")
+    if "user" in selected and exe.is_file() and (agent/"feedback_api.py").is_file():
+        if not ready("http://127.0.0.1:8018/health",b"ng-feedback-v1"):
+            worker=subprocess.Popen([str(exe),"-B","feedback_api.py"],cwd=agent)
+            for _ in range(40):
+                if ready("http://127.0.0.1:8018/health",b"ng-feedback-v1") or worker.poll() is not None:
+                    break
+                time.sleep(.2)
+            if worker.poll() is None:
+                children.append(worker)
     for name,port in selected.items():
         url=f"http://127.0.0.1:{port}"
         ensure(url+"/_stcore/health",["streamlit","run",name+"_app.py","--server.headless=true",

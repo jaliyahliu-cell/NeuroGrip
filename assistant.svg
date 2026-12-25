@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80">
+<title>NeuroGrip assistant</title>
+<defs>
+ <linearGradient id="bg" x2=".8" y2="1"><stop stop-color="#dcfbf4"/><stop offset="1" stop-color="#8bc8f5"/></linearGradient>
+ <clipPath id="rim"><circle cx="40" cy="40" r="37"/></clipPath>
+</defs>
+<circle cx="40" cy="40" r="39" fill="white"/>
+<g clip-path="url(#rim)">
+ <path fill="url(#bg)" d="M0 0h80v80H0z"/>
+ <path fill="#233252" d="M19 28C19 4 47 3 53 15Q61 17 61 34Q61 47 66 51Q57 59 40 57Q22 59 14 51Q19 47 19 28"/>
+ <path fill="#fff" d="M8 80Q9 54 31 51H49Q71 54 72 80"/>
+ <path fill="#087e82" d="M28 52L40 82 52 52 40 49Z"/>
+ <path fill="#eda780" d="M34 42V54L40 60 46 54V42Z"/>
+ <path fill="#ffcfaa" d="M24 31Q36 29 43 18Q46 26 56 29V34C56 54 24 54 24 34Z"/>
+ <g fill="#20304d"><ellipse cx="33" cy="33" rx="1.65" ry="2.1"/><ellipse cx="47" cy="33" rx="1.65" ry="2.1"/></g>
+ <g fill="#f2978d"><ellipse cx="29" cy="38" rx="3" ry="1.7"/><ellipse cx="51" cy="38" rx="3" ry="1.7"/></g>
+ <path d="M36 41Q40 45 44 41" stroke="#a74253" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+ <g fill="white"><circle cx="23" cy="38" r="2"/><circle cx="57" cy="38" r="2"/></g>
+ <path d="M29 52L23 60 29 61 26 65 40 80 52 65 50 61 56 60 51 52 40 77Z" fill="#dcedf5"/>
+ <g stroke="#203a59" stroke-width="2.6" fill="none" stroke-linecap="round">
+  <path d="M28 52Q21 53 21 61C21 72 34 72 34 61L33 56M51 52Q59 55 55 65"/>
+  <circle cx="54" cy="68" r="4.2" fill="#75dfd1"/>
+ </g>
+ <path d="M64 15v10m-5-5h10" stroke="#087e82" stroke-width="4" stroke-linecap="round"/>
+</g></svg>

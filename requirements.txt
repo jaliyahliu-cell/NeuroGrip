@@ -5,4 +5,10 @@ uvicorn==0.37.0
 websockets==15.0.1
 pyserial==3.5
 pypdf==7.0.1
-Pillow==12.1.0
+Pillow==11.3.0
+cryptography>=44.0.1
+vosk==0.3.45
+sherpa-onnx==2.0.4
+numpy>=1.26
+rapidocr-onnxruntime==1.4.4
+pypdfium2>=4.30

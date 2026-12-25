@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 350">
+<title>NeuroGrip hand trainer</title>
+<defs>
+ <linearGradient id="ivory" x2=".22" y2="1"><stop stop-color="#fff"/><stop offset=".55" stop-color="#fbfaf4"/><stop offset="1" stop-color="#d9dcd7"/></linearGradient>
+ <linearGradient id="edge"><stop stop-color="#b5c2c5"/><stop offset=".23" stop-color="#ebedea"/><stop offset=".57" stop-color="#c3c8c5"/><stop offset=".86" stop-color="#f7f6ed"/><stop offset="1" stop-color="#b6bec0"/></linearGradient>
+ <linearGradient id="side" x2=".1" y2="1"><stop stop-color="#929c9d"/><stop offset=".42" stop-color="#d3d7d5"/><stop offset="1" stop-color="#a6b4b4"/></linearGradient>
+ <radialGradient id="gold" cx=".33" cy=".25" r=".77"><stop stop-color="#fff082"/><stop offset=".29" stop-color="#ffdf38"/><stop offset=".62" stop-color="#f9c818"/><stop offset=".88" stop-color="#d39909"/><stop offset="1" stop-color="#b6820b"/></radialGradient>
+ <linearGradient id="string" x2="0" y2="1"><stop stop-color="#d7c9a3"/><stop offset=".32" stop-color="#fffce1"/><stop offset=".8" stop-color="#eae3bb"/><stop offset="1" stop-color="#bdaf84"/></linearGradient>
+ <filter id="blur" x="-50%" y="-200%" width="200%" height="500%"><feGaussianBlur stdDeviation="9"/></filter>
+ <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".56" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+ <clipPath id="clip"><circle cx="275" cy="172" r="108"/></clipPath>
+ <path id="seam" d="M184 101C161 190 359 133 330 275"/>
+ <path id="ties" d="M240 62Q179 166 237 282M322 63Q397 164 321 277"/>
+</defs>
+<circle cx="262" cy="168" r="151" fill="#fff" opacity=".25"/>
+<circle cx="262" cy="168" r="140" fill="none" stroke="#fff" opacity=".61"/>
+<ellipse cx="224" cy="317" rx="148" ry="10" fill="#164854" opacity=".23" filter="url(#blur)"/>
+<g transform="rotate(-5 220 175)">
+ <!-- Open frame, rear upright and palm support -->
+ <path d="M52 61L154 53V277L55 290Z" fill="url(#side)"/>
+ <path d="M58 66H127V283H58Z" fill="url(#ivory)"/>
+ <path d="M42 274L78 257H369L385 269V281Q385 287 373 288L139 295L111 308H52Q42 308 42 297Z" fill="url(#edge)" stroke="#a0b0b4"/>
+ <path d="M43 273L80 254H362Q379 255 385 269L370 275L131 282L108 295H43Z" fill="url(#ivory)"/>
+ <path d="M66 208H118V283H106V222H69Z" fill="#829294"/>
+ <path d="M51 194H119V290H105V221H65V291H51Z" fill="url(#ivory)"/>
+ <path d="M47 91L73 77H157V197L127 216L47 206Z" fill="url(#side)"/>
+ <rect x="44" y="89" width="85" height="125" rx="6" fill="url(#ivory)" stroke="#cccfca"/>
+ <path d="M48 91H125M48 93V205" fill="none" stroke="white" stroke-width="3"/>
+ <path d="M130 94L156 81V195L130 211Z" fill="#bac3c3"/>
+ <path d="M190 265L212 251H339L358 266L342 279H201Z" fill="url(#edge)"/>
+ <ellipse cx="274" cy="265" rx="76" ry="9" opacity=".32" fill="#604e14" filter="url(#blur)"/>
+ <g clip-path="url(#clip)">
+  <circle cx="275" cy="172" r="108" fill="url(#gold)"/>
+  <path d="M170 65H380" stroke="#8c6112" stroke-width="45" opacity=".5" filter="url(#blur)"/>
+  <path d="M169 261Q290 299 381 214" stroke="#ffe158" stroke-width="8" fill="none" filter="url(#blur)"/>
+  <rect x="164" y="62" width="222" height="222" filter="url(#grain)" opacity=".19" style="mix-blend-mode:multiply"/>
+  <g fill="none">
+   <use href="#seam" stroke="#a37b21" stroke-width="12" opacity=".57"/>
+   <use href="#seam" stroke="url(#string)" stroke-width="7" transform="translate(0 2)"/>
+   <use href="#ties" stroke="#926912" opacity=".32" stroke-width="5" transform="translate(2 1)"/>
+  </g>
+ </g>
+ <use href="#ties" stroke="url(#string)" stroke-width="3.6" fill="none"/>
+ <path d="M203 274H350L339 289H214Z" fill="url(#edge)"/>
+ <path d="M211 275H342" stroke="#fff" stroke-width="3"/>
+ <path d="M195 60L209 82Q273 68 344 83L366 55Z" fill="url(#side)"/>
+ <path d="M41 38L75 27H380Q407 28 412 45L388 60L138 68L123 82H53L41 68Z" fill="url(#edge)" stroke="#aab7b9"/>
+ <path d="M41 38L70 24H381Q406 25 412 44L382 48L137 53L119 64H42Z" fill="url(#ivory)"/>
+ <path d="M42 40H125L147 30H374" fill="none" stroke="white" stroke-width="3"/>
+ <path d="M183 51Q184 25 207 23L230 16H353Q370 17 374 31V53Z" fill="url(#ivory)" stroke="#d6dcd9"/>
+ <path d="M187 52H372V62Q370 68 353 68H203L186 62Z" fill="url(#edge)"/>
+ <path d="M270 17L281 8L290 17" fill="none" stroke="#fffdf3" stroke-width="5"/>
+ <rect x="264" y="284" width="18" height="12" rx="3" fill="url(#ivory)" stroke="#bcc5c5"/>
+</g>
+</svg>

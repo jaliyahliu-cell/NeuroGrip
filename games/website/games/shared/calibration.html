@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>NeuroGrip · 个人握力阈值测量</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23246b8a'/%3E%3Cpath d='M20 37c5-12 8-15 12-15s7 3 12 15M24 41h16' fill='none' stroke='%23ffd391' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E" />
+    <style>
+      :root{--ink:#132d3c;--muted:#667b89;--paper:#f4f7f6;--card:#fff;--line:#dce7ec;--blue:#246b8a;--blue2:#4e9dbb;--light:#dceef8;--warm:#f2bd6b;--coral:#ef795d}
+      *{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--ink);background:radial-gradient(circle at 86% 5%,rgba(78,157,187,.22),transparent 28rem),var(--paper);font-family:"PingFang SC","Microsoft YaHei",Arial,sans-serif}
+      .page{width:min(1220px,calc(100% - 34px));margin:auto;padding:26px 0 54px}
+      .top{display:flex;align-items:center;justify-content:space-between}.brand{display:flex;align-items:center;gap:11px;font-family:Georgia,serif;font-size:22px}.mark{display:grid;width:39px;height:39px;color:#132d3c;background:linear-gradient(145deg,#ffd189,#ef795d);border-radius:13px;place-items:center}.back{padding:9px 13px;color:var(--blue);font-size:11px;font-weight:750;text-decoration:none;background:#fff;border:1px solid var(--line);border-radius:10px}
+      .hero{margin-top:24px;padding:28px 31px;color:#fff;background:radial-gradient(circle at 88% 0,rgba(78,157,187,.35),transparent 17rem),linear-gradient(125deg,#102635,#132d3c 45%,#246b8a);border-radius:24px;box-shadow:0 22px 60px rgba(19,45,60,.18)}
+      .hero small{color:#b9d9e8;font-size:9px;font-weight:800;letter-spacing:1.4px}.hero h1{margin:8px 0 0;font-family:Georgia,"Noto Serif SC",serif;font-size:34px;font-weight:500}.hero p{max-width:890px;margin:10px 0 0;color:#c7dce6;font-size:12px;line-height:1.7}
+      .notice{margin-top:10px;padding:9px 12px;color:#ffe2c2;font-size:10px;background:rgba(239,121,93,.13);border:1px solid rgba(255,206,159,.16);border-radius:10px}
+      .layout{display:grid;grid-template-columns:330px minmax(0,1fr);gap:16px;margin-top:17px}
+      .panel{padding:22px;background:var(--card);border:1px solid rgba(36,107,138,.11);border-radius:20px;box-shadow:0 12px 36px rgba(35,73,91,.06)}
+      h2,h3{margin:0;font-family:Georgia,"Noto Serif SC",serif;font-weight:600}h2{font-size:19px}h3{font-size:15px}
+      label{display:grid;gap:6px;margin-top:14px;color:var(--muted);font-size:10px;font-weight:700}input[type=text]{width:100%;padding:11px 12px;color:var(--ink);font:inherit;font-size:12px;background:#f5f9fa;border:1px solid var(--line);border-radius:10px}
+      .phase-list{display:grid;gap:7px;margin-top:14px}.phase{display:grid;grid-template-columns:27px 1fr;gap:9px;padding:9px;color:var(--muted);border:1px solid transparent;border-radius:11px}.phase b{display:grid;width:25px;height:25px;font-size:10px;background:#edf3f6;border-radius:50%;place-items:center}.phase strong,.phase small{display:block}.phase strong{font-size:10px;color:var(--ink)}.phase small{margin-top:2px;font-size:8px;line-height:1.35}.phase.active{color:var(--ink);background:#eaf6fb;border-color:#cce5f1}.phase.active b{color:#fff;background:var(--blue)}.phase.done b{color:var(--blue);background:var(--light)}
+      .measure{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,.85fr);gap:18px}
+      .status-line{display:flex;align-items:center;justify-content:space-between;gap:10px}.pill{padding:5px 9px;color:var(--blue);font-size:9px;font-weight:750;background:var(--light);border-radius:999px}
+      .gauge{margin-top:18px;padding:19px;background:#f1f6f8;border-radius:16px}.gauge-number{display:flex;align-items:baseline;gap:6px}.gauge-number strong{font-family:Georgia,serif;font-size:46px;font-weight:500}.gauge-number span{color:var(--muted);font-size:11px}.gauge-track{position:relative;height:14px;margin:14px 0 10px;overflow:hidden;background:#dce7ec;border-radius:10px}.gauge-fill{display:block;width:0;height:100%;background:linear-gradient(90deg,#4e9dbb,#8acbdd 62%,#f2bd6b 82%,#ef795d);border-radius:10px;transition:width 40ms linear}.phase-progress{height:5px;overflow:hidden;background:#dbe6eb;border-radius:5px}.phase-progress span{display:block;width:0;height:100%;background:var(--blue);transition:width 40ms linear}
+      .instruction{margin-top:14px}.instruction h3{font-size:20px}.instruction p{margin:6px 0 0;color:var(--muted);font-size:11px;line-height:1.65}.timer{margin-top:10px;color:var(--blue);font-family:Georgia,serif;font-size:18px}
+      .manual{margin-top:15px;padding:13px;background:#f7fafb;border:1px solid var(--line);border-radius:13px}.manual-head{display:flex;justify-content:space-between;color:var(--muted);font-size:9px}.manual input[type=range]{width:100%;margin-top:8px;accent-color:var(--blue)}.manual-actions{display:flex;gap:8px;align-items:center;margin-top:8px}.hold-button{flex:1;padding:11px;color:#fff;font-size:11px;font-weight:750;background:linear-gradient(135deg,#246b8a,#4e9dbb);border:0;border-radius:10px;cursor:pointer;touch-action:none}.hold-button.active{background:linear-gradient(135deg,#132d3c,#246b8a);transform:translateY(1px)}.manual-actions span{color:var(--muted);font-size:9px}
+      .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}.btn{padding:10px 14px;color:var(--blue);font-size:11px;font-weight:750;background:#fff;border:1px solid #acd0df;border-radius:10px;cursor:pointer}.btn.primary{color:#fff;background:var(--blue);border-color:var(--blue)}.btn.warm{color:#874b38;background:#fff0e8;border-color:#f3c5b4}.btn:disabled{opacity:.45;cursor:not-allowed}
+      .result{padding:18px;background:#eef6fa;border:1px solid #d4e7ef;border-radius:16px}.result.empty{display:grid;color:var(--muted);font-size:11px;line-height:1.7;place-items:center;text-align:center}.result-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.quality{padding:4px 8px;color:var(--blue);font-size:9px;font-weight:750;background:#fff;border-radius:999px}.thresholds{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:13px}.threshold{padding:10px;background:#fff;border-radius:10px}.threshold span,.threshold strong{display:block}.threshold span{color:var(--muted);font-size:8px}.threshold strong{margin-top:3px;color:var(--ink);font-family:Georgia,serif;font-size:16px}.threshold.target{grid-column:1/-1;background:var(--blue);color:#fff}.threshold.target span,.threshold.target strong{color:#fff}.result-note{margin:11px 0 0;color:var(--muted);font-size:9px;line-height:1.55}.error{min-height:17px;margin-top:9px;color:#b84a36;font-size:10px}
+      .profiles{margin-top:16px}.profile-list{display:grid;gap:7px;margin-top:10px}.profile{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;align-items:center;padding:10px;background:#f5f9fa;border:1px solid transparent;border-radius:11px}.profile.active{border-color:#a9d2e2;background:#eaf6fb}.profile strong,.profile small{display:block}.profile strong{font-size:10px}.profile small{margin-top:3px;color:var(--muted);font-size:8px}.profile button{padding:7px 9px;color:var(--blue);font-size:9px;font-weight:700;background:#fff;border:1px solid var(--line);border-radius:8px;cursor:pointer}.empty-profiles{padding:16px;color:var(--muted);font-size:10px;text-align:center}
+      .technical{margin-top:10px;color:var(--muted);font-size:9px;line-height:1.55}
+      @media(max-width:900px){.layout{grid-template-columns:1fr}.measure{grid-template-columns:1fr}}@media(max-width:560px){.hero h1{font-size:29px}.thresholds{grid-template-columns:1fr}.threshold.target{grid-column:auto}.page{width:min(100% - 22px,1220px)}}
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <div class="top"><div class="brand"><span class="mark">N</span><span>NeuroGrip</span></div><a class="back" href="../../index.html">返回网站首页</a></div>
+      <section class="hero">
+        <small>PERSONAL GRIP CALIBRATION · SIMULATION</small>
+        <h1>个人握力阈值测量</h1>
+        <p>按照提示依次完成放松、轻握、正常握和较强但舒适的握紧，最后慢慢松开。系统会为每位用户保存自己的握紧起点、建议工作区和松开点。</p>
+        <div class="notice">当前为模拟测量。下方结果是0–100的相对控制量，不是公斤或牛顿，也不能作为临床最大握力报告。</div>
+      </section>
+
+      <div class="layout">
+        <aside class="panel">
+          <h2>测量对象</h2>
+          <label>用户姓名或编号<input id="profile-name" type="text" maxlength="32" placeholder="例如：Test-01" /></label>
+          <div class="phase-list" id="phase-list"></div>
+          <p class="technical">测量流程约15秒。每个阶段会忽略刚开始的短暂调整时间，再计算平均值、波动和95%分位值。</p>
+          <div class="profiles"><h2>已保存用户</h2><div class="profile-list" id="profile-list"></div></div>
+        </aside>
+
+        <section class="panel">
+          <div class="measure">
+            <div>
+              <div class="status-line"><h2>模拟测量</h2><span class="pill" id="measure-state">等待开始</span></div>
+              <div class="gauge">
+                <div class="gauge-number"><strong id="pressure-value">0.0</strong><span>% 相对握力</span></div>
+                <div class="gauge-track"><span class="gauge-fill" id="gauge-fill"></span></div>
+                <div class="phase-progress"><span id="phase-progress"></span></div>
+              </div>
+              <div class="instruction"><h3 id="instruction-title">准备好后开始测量</h3><p id="instruction-copy">请先输入用户姓名或编号。开始后按每一步提示调节模拟握力。</p><div class="timer" id="phase-timer">—</div></div>
+              <div class="manual">
+                <div class="manual-head"><span>模拟传感器压力</span><span id="manual-label">0%</span></div>
+                <input id="pressure-slider" type="range" min="0" max="100" step="0.5" value="0" aria-label="模拟传感器压力" />
+                <div class="manual-actions"><button class="hold-button" id="hold-button" type="button">按住模拟握紧到约65%</button><span>也可用滑杆精确模拟不同力度</span></div>
+              </div>
+              <div class="actions"><button class="btn primary" id="start-measure">开始测量</button><button class="btn warm" id="demo-measure">使用模拟数据演示</button><button class="btn" id="cancel-measure" disabled>停止</button><button class="btn" id="save-profile" disabled>保存用户档案</button></div>
+              <div class="error" id="measure-error" role="status" role="alert"></div>
+            </div>
+            <div class="result empty" id="result-panel">测量完成后，这里会显示每个人的握力阈值和建议使用范围。</div>
+          </div>
+        </section>
+      </div>
+    </main>
+    <link rel="stylesheet" href="access.css"><script src="./identity.js"></script><script src="./calibration-core.js"></script>
+    <script>
+      (() => {
+        "use strict";
+        const Core = window.GripCalibrationCore;
+        const DB_NAME = "NeuroGripProfiles";
+        const STORE = "profiles";
+        const patient=new URLSearchParams(location.hash.slice(1)).get("profile");
+        if(patient && !/^[A-Za-z0-9_-]{1,32}$/.test(patient)) throw Error("档案无效");
+        const patientKey=patient && "platform:"+patient;
+        if(patient){
+          const input=document.getElementById("profile-name");
+          input.value=patient; input.readOnly=true;
+          document.querySelector(".top a").remove();
+          document.getElementById("save-profile").textContent="保存并更新当前模拟档案";
+        }
+        const ACTIVE_KEY = "neurogrip.activeProfileId";
+        const PHASES = [
+          { id: "rest", title: "完全放松", text: "手不要握，保持自然放松。", seconds: 2.5 },
+          { id: "light", title: "轻轻握一下", text: "只用一个很轻、能持续保持的力度。", seconds: 2.5 },
+          { id: "normal", title: "正常握紧", text: "保持平时做动作时会使用的舒适力度。", seconds: 2.5 },
+          { id: "strong", title: "较强但舒适地握紧", text: "比正常握更用力，但不要用力到疼痛或发抖。", seconds: 2.5 },
+          { id: "release", title: "慢慢松开", text: "从正常力度开始，逐渐放松到手基本不用力。", seconds: 3 },
+        ];
+        const $ = (selector) => document.querySelector(selector);
+        let slider = $("#pressure-slider");
+        let pressure = 0;
+        let target = 0;
+        let lastFrame = performance.now();
+        let running = false;
+        let currentPhase = -1;
+        let phaseStart = 0;
+        let samples = {};
+        let currentResult = null;
+        let currentPhases = null;
+        let profiles = [];
+        let dbPromise = null;
+
+        function openDB() {
+          if (!dbPromise) dbPromise = new Promise((resolve, reject) => {
+            const request = indexedDB.open(DB_NAME, 1);
+            request.onupgradeneeded = () => {
+              const db = request.result;
+              if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE, { keyPath: "id" });
+            };
+            request.onsuccess = () => resolve(request.result);
+            request.onerror = () => reject(request.error);
+          });
+          return dbPromise;
+        }
+        function requestResult(request) { return new Promise((resolve, reject) => { request.onsuccess = () => resolve(request.result); request.onerror = () => reject(request.error); }); }
+        function done(tx) { return new Promise((resolve, reject) => { tx.oncomplete = resolve; tx.onerror = () => reject(tx.error); tx.onabort = () => reject(tx.error); }); }
+        async function listProfiles() { const db = await openDB(); const tx = db.transaction(STORE, "readonly"); const rows = await requestResult(tx.objectStore(STORE).getAll()); return rows.sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt)); }
+        async function saveToDB(profile) { const db = await openDB(); const tx = db.transaction(STORE, "readwrite"); tx.objectStore(STORE).put(profile); await done(tx); }
+
+        function renderPhases(active = -1, doneCount = 0) {
+          $("#phase-list").replaceChildren();
+          PHASES.forEach((phase, index) => {
+            const row = document.createElement("div");
+            row.className = `phase ${index === active ? "active" : ""} ${index < doneCount ? "done" : ""}`;
+            row.innerHTML = `<b>${index < doneCount ? "✓" : index + 1}</b><span><strong>${phase.title}</strong><small>${phase.text}</small></span>`;
+            $("#phase-list").append(row);
+          });
+        }
+        function setPressure(value) { target = Core.clamp(Number(value) || 0); slider.value = String(target); }
+        function renderPressure() {
+          const value = Core.clamp(pressure);
+          $("#pressure-value").textContent = value.toFixed(1);
+          $("#gauge-fill").style.width = `${value}%`;
+          $("#manual-label").textContent = `${Math.round(target)}%`;
+        }
+        function tick(now) {
+          const dt = Math.min(0.06, Math.max(0.001, (now - lastFrame) / 1000));
+          lastFrame = now;
+          const response = 0.055;
+          pressure += (target - pressure) * (1 - Math.exp(-dt / response));
+          renderPressure();
+          if (running && currentPhase >= 0) {
+            const phase = PHASES[currentPhase];
+            const elapsed = (now - phaseStart) / 1000;
+            samples[phase.id].push(pressure);
+            $("#phase-progress").style.width = `${Math.min(100, elapsed / phase.seconds * 100)}%`;
+            $("#phase-timer").textContent = `本阶段还剩 ${Math.max(0, phase.seconds - elapsed).toFixed(1)} 秒`;
+            if (elapsed >= phase.seconds) advancePhase(now);
+          }
+          requestAnimationFrame(tick);
+        }
+        function beginPhase(index, now = performance.now()) {
+          currentPhase = index;
+          const phase = PHASES[index];
+          phaseStart = now;
+          samples[phase.id] = [];
+          $("#instruction-title").textContent = phase.title;
+          $("#instruction-copy").textContent = phase.text;
+          $("#measure-state").textContent = `第${index + 1}步，共${PHASES.length}步`;
+          renderPhases(index, index);
+        }
+        function advancePhase(now) {
+          if (!running) return;
+          if (currentPhase < PHASES.length - 1) {
+            beginPhase(currentPhase + 1, now);
+          } else {
+            finishMeasurement();
+          }
+        }
+        function startManual() {
+          const name = $("#profile-name").value.trim();
+          if (!name) { $("#profile-name").focus(); $("#measure-error").textContent = "请先填写用户姓名或编号。"; return; }
+          $("#measure-error").textContent = "";
+          running = true; currentResult = null; currentPhases = null; samples = {};
+          $("#start-measure").disabled = true; $("#demo-measure").disabled = true; $("#cancel-measure").disabled = false; $("#save-profile").disabled = true;
+          $("#result-panel").className = "result empty"; $("#result-panel").textContent = "正在测量，请按照左侧步骤完成动作。";
+          beginPhase(0);
+        }
+        function stopManual(message = "测量已停止，请重新开始。") {
+          running = false; currentPhase = -1;
+          $("#start-measure").disabled = false; $("#demo-measure").disabled = false; $("#cancel-measure").disabled = true;
+          $("#measure-state").textContent = "已停止"; $("#phase-timer").textContent = "—"; $("#phase-progress").style.width = "0";
+          $("#measure-error").textContent = message; renderPhases();
+        }
+        function finishMeasurement() {
+          running = false; currentPhase = -1;
+          const calculated = Core.calculateThresholds(samples);
+          currentPhases = samples;
+          $("#start-measure").disabled = false; $("#demo-measure").disabled = false; $("#cancel-measure").disabled = true;
+          $("#measure-state").textContent = "测量完成"; $("#phase-timer").textContent = "—"; $("#phase-progress").style.width = "100%";
+          renderPhases(-1, PHASES.length);
+          if (!calculated.valid) {
+            $("#measure-error").textContent = calculated.error;
+            $("#result-panel").className = "result empty"; $("#result-panel").textContent = "这次没有得到有效阈值，请按提示重新测量。";
+            return;
+          }
+          currentResult = calculated;
+          $("#measure-error").textContent = "";
+          renderResult();
+          $("#save-profile").disabled = false;
+        }
+        function runDemo() {
+          const name = $("#profile-name").value.trim() || `模拟用户-${profiles.length + 1}`;
+          $("#profile-name").value = name;
+          running = false; currentPhase = -1; samples = Core.simulateProfile(name);
+          const calculated = Core.calculateThresholds(samples);
+          currentPhases = samples; currentResult = calculated;
+          $("#start-measure").disabled = false; $("#demo-measure").disabled = false; $("#cancel-measure").disabled = true;
+          $("#measure-state").textContent = "模拟演示完成"; $("#instruction-title").textContent = "已生成一套模拟测量数据"; $("#instruction-copy").textContent = "这套数据模拟了五步握力变化，用于验证阈值计算和用户档案保存。"; $("#phase-timer").textContent = "—"; $("#phase-progress").style.width = "100%";
+          renderPhases(-1, PHASES.length); renderResult(); $("#measure-error").textContent = ""; $("#save-profile").disabled = false;
+        }
+        function renderResult() {
+          const panel = $("#result-panel");
+          if (!currentResult?.valid) { panel.className = "result empty"; panel.textContent = "尚未得到有效测量结果。"; return; }
+          const t = currentResult.thresholds;
+          panel.className = "result";
+          panel.innerHTML = `
+            <div class="result-head"><div><small>PERSONAL THRESHOLDS</small><h2>${escapeHtml($("#profile-name").value.trim() || "当前用户")} 的握力阈值</h2></div><span class="quality">测量质量 ${Math.round(t.quality)}%</span></div>
+            <div class="thresholds">
+              <div class="threshold"><span>完全放松</span><strong>${t.rest.toFixed(1)}%</strong></div>
+              <div class="threshold"><span>判断开始握紧</span><strong>${t.start.toFixed(1)}%</strong></div>
+              <div class="threshold"><span>轻握参考</span><strong>${t.light.toFixed(1)}%</strong></div>
+              <div class="threshold"><span>判断已经松开</span><strong>${t.release.toFixed(1)}%</strong></div>
+              <div class="threshold target"><span>建议日常训练中心</span><strong>${t.targetCenter.toFixed(1)}%</strong></div>
+              <div class="threshold"><span>建议保持范围</span><strong>${t.workingLow.toFixed(1)}%–${t.workingHigh.toFixed(1)}%</strong></div>
+              <div class="threshold"><span>较强提示点</span><strong>${t.strong.toFixed(1)}%</strong></div>
+              <div class="threshold"><span>舒适最高参考</span><strong>${t.comfortableMax.toFixed(1)}%</strong></div>
+            </div>
+            <p class="result-note">开始握紧点和松开点之间保留回差，避免压力停在临界值附近时反复触发。当前所有数值均为模拟相对值，不是公斤或牛顿。</p>
+          `;
+        }
+        function escapeHtml(text) { const div = document.createElement("div"); div.textContent = text; return div.innerHTML; }
+        async function saveProfile() {
+          const name = $("#profile-name").value.trim();
+          if (!name || !currentResult?.valid) return;
+          const id = patientKey || `profile-${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
+          const profile = { id, name, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), simulation: true, unit: "relative_0_100", absoluteForce: null, thresholds: currentResult.thresholds, quality: currentResult.thresholds.quality, phases: currentPhases, rule: currentResult.rule };
+          await saveToDB(profile);
+          if(!patient)NG.store.setItem(ACTIVE_KEY, id);
+          $("#measure-error").textContent = "用户档案已保存。";
+          await refreshProfiles();
+        }
+        function renderProfiles() {
+          const host = $("#profile-list");
+          host.replaceChildren();
+          if (!profiles.length) { const empty = document.createElement("div"); empty.className = "empty-profiles"; empty.textContent = "还没有保存的用户档案"; host.append(empty); return; }
+          const activeId = patientKey || NG.store.getItem(ACTIVE_KEY);
+          profiles.forEach((profile) => {
+            const row = document.createElement("div"); row.className = `profile ${profile.id === activeId ? "active" : ""}`;
+            const copy = document.createElement("div");
+            const strong = document.createElement("strong"); strong.textContent = profile.name;
+            const small = document.createElement("small"); const t = profile.thresholds; small.textContent = `建议中心 ${t.targetCenter.toFixed(1)}% · 保持 ${t.workingLow.toFixed(1)}%–${t.workingHigh.toFixed(1)}% · 模拟`;
+            copy.append(strong, small);
+            const button = document.createElement("button"); button.type = "button"; button.textContent = profile.id === activeId ? "当前档案" : "使用档案";
+            if(patient)button.hidden=true;
+            button.addEventListener("click", () => { NG.store.setItem(ACTIVE_KEY, profile.id); $("#profile-name").value = profile.name; renderProfiles(); });
+            row.append(copy, button); host.append(row);
+          });
+        }
+        async function refreshProfiles() { profiles = (await listProfiles()).filter(p=>patient?p.id===patientKey:!p.id.startsWith("platform:")); renderProfiles(); }
+
+        slider.addEventListener("input", () => { target = Number(slider.value); $("#manual-label").textContent = `${Math.round(target)}%`; });
+        const hold = $("#hold-button");
+        const startHold = (event) => { event.preventDefault(); hold.classList.add("active"); hold.setPointerCapture?.(event.pointerId); setPressure(65); };
+        const stopHold = (event) => { event.preventDefault(); hold.classList.remove("active"); setPressure(0); };
+        hold.addEventListener("pointerdown", startHold); ["pointerup", "pointercancel", "lostpointercapture"].forEach((name) => hold.addEventListener(name, stopHold));
+        let spaceHeld = false;
+        window.addEventListener("keydown", (event) => { if (event.code === "Space" && !spaceHeld && (!event.target.closest("input,select,button,a,textarea")||event.target===hold)) { event.preventDefault(); spaceHeld = true; hold.classList.add("active"); setPressure(65); } });
+        window.addEventListener("keyup", (event) => { if (event.code === "Space" && spaceHeld) { spaceHeld = false; hold.classList.remove("active"); setPressure(0); } });
+        hold.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();setPressure(65)}})
+        hold.addEventListener("keyup",e=>{if(e.key==="Enter")setPressure(0)})
+        hold.addEventListener("blur",()=>{spaceHeld=false;setPressure(0);hold.classList.remove("active")})
+        $("#start-measure").addEventListener("click", startManual);
+        $("#demo-measure").addEventListener("click", runDemo);
+        $("#cancel-measure").addEventListener("click", () => stopManual());
+        $("#save-profile").addEventListener("click", () => void saveProfile().catch(()=>$("#measure-error").textContent="无法保存，请检查浏览器存储权限。"));
+        renderPhases(); renderPressure(); refreshProfiles().catch(console.error); requestAnimationFrame(tick);
+        window.ngCalibration = { start: startManual, demo: runDemo, getProfiles: listProfiles };
+      })();
+    </script>
+  </body>
+</html>

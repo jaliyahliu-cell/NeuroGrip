@@ -266,7 +266,7 @@
         <div class="score-ring" id="result-score-ring"><div><strong id="result-score">0</strong><span id="result-score-label">综合得分</span></div></div>
         <div class="result-metrics" id="result-metrics"></div>
       </div>
-      <div class="curve-panel"><div class="curve-head"><strong>压力曲线回顾</strong><span id="curve-legend">压力 · 目标区</span></div><canvas id="result-curve"></canvas></div>
+      <section id="ftpanel"></section><div class="curve-panel"><div class="curve-head"><strong>压力曲线回顾</strong><span id="curve-legend">压力 · 目标区</span></div><canvas id="result-curve"></canvas></div>
       <div class="feedback-panel"><h3>下次可以这样调整</h3><ul id="result-feedback"></ul></div>
       <div class="result-actions"><button class="button primary" id="result-again">再练一次</button><button class="button ghost" id="result-logs">查看记录</button></div>
     </dialog>
@@ -282,6 +282,21 @@
     <div id="toast" role="status" aria-live="polite"></div>
     <!-- A classic bundle is used so the prototype also works when index.html is
          opened directly from the local filesystem. Rebuild with `npm run build`. -->
-    <script defer src="./app.bundle.js?v=20261217"></script>
+    <button id="ftopen">F(t) · 训练分析</button>
+<dialog id="ftdlg"><form method="dialog"><button class="button ghost" style="float:right">关闭</button></form>
+<small>NEUROGRIP　 /　 FT–01</small><h2>双游戏训练分析</h2>
+<p>显示本页最近完成或导入的两局。跨页面请先导出，再到另一页导入。仅反映本次任务表现，不代表医学诊断或康复程度。</p>
+<div id="fttotal"></div>
+<label><input type="checkbox" id="ftconfirm"> 确认是同一人、同侧手、同次训练且来源一致</label>
+<div id="ftcards"></div>
+<details><summary>如何读分与准备文件</summary>
+<p>气球三项、节奏五项分别等权，两款游戏各占总分一半。每行右侧为单项分。未完成的时间指标不得分。仅在难度与采集条件相同时比较。</p>
+<p>CSV 两列 time_ms,normalized_force，毫秒和 0–1 相对压力。气球只取巡航全段，默认目标 0.5 ± 0.175。节奏首拍为零，保留到 20350 ms，默认平台握放阈值 0.30 / 0.15。自定义参数请使用 JSON。</p></details>
+<p><select id="fttype"><option value="balloon_flight">CSV · 气球巡航</option><option value="rhythm_training">CSV · 节奏</option></select>
+<label class="button ghost">导入 CSV / JSON<input hidden type="file" id="ftfile" accept=".json,.csv"></label></p>
+<div id="fterr" role="status"></div>
+<button class="button primary" id="ftsave">导出曲线与报告</button> <button class="button ghost" id="ftclear">清空配对</button></dialog>
+<script defer src="./ft.js"></script>
+<script defer src="./app.bundle.js?v=ft1"></script>
   </body>
 </html>

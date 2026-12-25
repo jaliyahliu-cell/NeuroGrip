@@ -2188,3 +2188,12 @@ dialog::backdrop {
     transition-duration: 0.01ms !important;
   }
 }
+
+#ftopen{position:fixed;right:16px;bottom:12px;z-index:40;background:#164e49;color:white;border:0;border-radius:24px;padding:10px 16px;cursor:pointer}
+#ftdlg{width:min(630px,94vw);max-height:90dvh;overflow:auto;padding:24px;line-height:1.6;color:#163e38;background:#fffef9;margin:auto;border:0;border-radius:22px}
+#ftdlg h2{margin:8px 0}#ftdlg small{letter-spacing:2px}#ftdlg p,#ftdlg label,#ftdlg details{font-size:14px}
+#ftdlg select{padding:10px;border:1px solid #a4c5b6;border-radius:10px}
+#fttotal,#ftcards section,#ftpanel{padding:16px;background:#eaf4ee;border-radius:16px;margin:12px 0;color:#18483e}
+#fttotal{background:#124b44;color:white;font-size:18px;font-weight:700}
+.ftrow{display:grid;grid-template-columns:1.3fr 1fr auto;gap:6px;border-top:1px solid #c5dcd1;padding:7px 0;font-size:14px}
+#fterr{color:#934a2e;overflow-wrap:anywhere;margin:10px 0}#ftdlg summary{cursor:pointer}

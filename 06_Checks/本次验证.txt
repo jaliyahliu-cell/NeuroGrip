@@ -1,0 +1,20 @@
+NeuroGrip v1.8.0 · 训练记录
+临时 SQLite 测试覆盖旧记录保留、重复初始化、任务进度、加密自述、跨档案关联拒绝、建议与任务分离、重复反馈去重、手侧与校准分组、排除模拟和无效局。对照原 monitor.js 检查基线与预警。Streamlit AppTest 验证从 History 提交并回看自述。没有访问实际患者资料、实物或在线模型。
+
+NeuroGrip v1.7.1 · Website V3.1
+Edge 隔离环境禁用浏览器存储后，四种情景各生成 60 天数据。突然下降和渐进下降分别于第 33、40 天触发模拟提示，另两种未触发。已检查播放、切换通道、重置、375 像素宽度及报告刷新。未连接设备或调用在线模型。
+
+NeuroGrip v1.7.0 · Website V3 合并验收
+Node 评分、模拟阈值、可选肌电处理、长期监测测试通过。隔离 Edge 检查教学、报告、模拟测量保存、气球结算反馈、两档案曲线隔离及节奏游戏入口。未连接实物或请求在线模型。
+以下保留原版验收范围与复测方法。
+
+NeuroGrip v1.6.1 · 离线验收
+Windows Python 3.12。Web 22 项，Agent 2 项通过。测试包含新旧聊天、7 天窗口边界、用户授权、训练摘要选项、临时数据库 USB 成绩过滤、历史和导出、AI 页面渲染、回放及任务反馈。
+本地 OCR 使用合成 PNG、JPEG 及扫描 PDF，检查识别内容和页数上限。实际照片、手写和复杂版面可能误识别，需逐字核对。原始附件不提交给 Agent。
+综合反馈已验证调用独立 Python 环境并在无密钥时返回配置提示。未请求在线模型。NG1、双 FSR 模拟回放通过；未访问串口、未实板联调。Arduino.log 为此前相同草图的编译记录。未迁移用户数据。
+复测在安装后的副本执行，测试另需 Node.js 和 Web 环境安装 httpx。
+.venv\Scripts\python.exe -X utf8 -B -m unittest discover -v
+.venv\Scripts\python.exe -B test_ng1.py
+.venv\Scripts\python.exe -B 06_Checks\check_channels.py
+.venv\Scripts\python.exe -B 06_Checks\check_duo.py
+Agent\.venv\Scripts\python.exe -B Agent\check_context.py
